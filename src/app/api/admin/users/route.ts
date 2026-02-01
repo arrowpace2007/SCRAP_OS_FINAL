@@ -28,7 +28,10 @@ export async function GET(request: Request) {
         if (!ADMIN_IDS.includes(userId)) {
             // For easier development if user hasn't set it yet, maybe log a warning?
             console.warn(`Access Attempt Denied for User: ${userId}. Admins: ${ADMIN_IDS}`);
-            return NextResponse.json({ error: "Access Denied: Not an Admin" }, { status: 403 });
+            return NextResponse.json({
+                error: "Access Denied: Not an Admin",
+                yourId: userId
+            }, { status: 403 });
         }
 
         // 4. Fetch Users from Firestore
