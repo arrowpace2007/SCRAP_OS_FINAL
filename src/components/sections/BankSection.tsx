@@ -1,70 +1,36 @@
 "use client";
 
-import { FC } from "react";
+import { FC, useState } from "react";
 import { GameState } from "@/app/page";
 import { useTonConnectUI, useTonWallet } from "@tonconnect/ui-react";
 
 interface BankSectionProps {
     gameState: GameState;
     tonPrice: number;
+    onWithdraw: (address: string, amount: number) => void;
 }
 
-// Icons
-const IconShare = () => (
-    <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="2">
-        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
-        <polyline points="16 6 12 2 8 6" />
-        <line x1="12" y1="2" x2="12" y2="15" />
-    </svg>
-);
+// ... Icons ...
 
-const IconWallet = () => (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M3 3h18v18H3V3zm2 2v14h14V5H5zm4 4h6v2H9V9zm0 4h6v2H9v-2z" />
-    </svg>
-);
-
-// Helper to shorten wallet address
-const shortenAddress = (address: string) => {
-    if (!address) return "";
-    return `${address.slice(0, 6)}...${address.slice(-4)}`;
-};
-
-export const BankSection: FC<BankSectionProps> = ({ gameState, tonPrice }) => {
-    // Real TON Connect hooks
+export const BankSection: FC<BankSectionProps> = ({ gameState, tonPrice, onWithdraw }) => {
+    // ... hooks ...
     const [tonConnectUI] = useTonConnectUI();
     const wallet = useTonWallet();
+    const [isWithdrawing, setIsWithdrawing] = useState(false);
 
-    const isConnected = !!wallet;
-    const walletAddress = wallet?.account?.address || "";
+    // ...
 
-    const handleConnect = async () => {
-        if (isConnected) {
-            // Disconnect if already connected
-            await tonConnectUI.disconnect();
-        } else {
-            // Open the TON Connect modal
-            await tonConnectUI.openModal();
-        }
-    };
-
-    const handleInvite = () => {
-        const inviteLink = "https://t.me/share/url?url=https://t.me/YourBotName&text=Join%20me%20mining%20TON!";
-        // Check if Telegram WebApp is available
-        if (typeof window !== 'undefined' && (window as any).Telegram?.WebApp) {
-            (window as any).Telegram.WebApp.openTelegramLink(inviteLink);
-        } else {
-            window.open(inviteLink, '_blank');
-        }
-    };
-
-    const handleWithdraw = () => {
+    const handleWithdraw = async () => {
         if (!canWithdraw) return;
         if (!isConnected) {
-            alert("Please connect your TON wallet first to receive withdrawals.");
+            alert("Please connect your TON wallet first.");
             return;
         }
-        alert(`INITIATING WITHDRAWAL TO:\n${walletAddress}\n\nAmount: ${gameState.totalCoins} PTS\n\n(Backend transaction would be processed here)`);
+
+        setIsWithdrawing(true);
+        // Call parent handler
+        await onWithdraw(walletAddress, gameState.totalCoins);
+        setIsWithdrawing(false);
     };
 
     const MINIMUM_WITHDRAWAL = 10000;
@@ -149,8 +115,8 @@ export const BankSection: FC<BankSectionProps> = ({ gameState, tonPrice }) => {
                     <div className="progress-bar" style={{ width: `${progress}%` }}></div>
                 </div>
 
-                <button className="btn-withdraw" disabled={!canWithdraw} onClick={handleWithdraw}>
-                    {canWithdraw ? "EXECUTE WITHDRAWAL" : `REQ: ${MINIMUM_WITHDRAWAL} PTS`}
+                <button className="btn-withdraw" disabled={!canWithdraw || isWithdrawing} onClick={handleWithdraw}>
+                    {isWithdrawing ? "PROCESSING..." : (canWithdraw ? "EXECUTE WITHDRAWAL" : `REQ: ${MINIMUM_WITHDRAWAL} PTS`)}
                 </button>
             </div>
 
