@@ -13,294 +13,260 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
 
   return (
     <div className="core-unit-container">
-      {/* Bauhaus Body - Refined      {/* Industrial Module Body */}
-      <div className={`core-module ${isAwake ? "active" : "dormant"}`}>
+      {/* Pure Bauhaus - Swiss Grid Composition */}
+      <div className={`bauhaus-poster ${isAwake ? "state-active" : "state-dormant"}`}>
 
-        {/* Mechanical Housing Details */}
-        <div className="screw c-tl"></div>
-        <div className="screw c-tr"></div>
-        <div className="screw c-bl"></div>
-        <div className="screw c-br"></div>
+        {/* Geometric Background Grid */}
+        <div className="grid-line v-left"></div>
+        <div className="grid-line v-right"></div>
+        <div className="grid-line h-top"></div>
 
-        <div className="vent-slots left">
-          <span></span><span></span><span></span>
-        </div>
-        <div className="vent-slots right">
-          <span></span><span></span><span></span>
+        {/* Status Typography - Sideways anchored */}
+        <div className="typo-status">
+          <span>{isAwake ? "SYSTEM_ACTIVE" : "SYSTEM_OFFLINE"}</span>
         </div>
 
-        {/* Inset Monitor Screen */}
-        <div className="monitor-screen">
-          <div className="screen-glare"></div>
-          <div className="scanline"></div>
+        {/* The Face Composition */}
+        <div className="geo-face">
+          {/* Left Eye */}
+          <div className="geo-eye left">
+            <div className="pupil-shape"></div>
+          </div>
 
-          {/* Face Elements (Digital Style) */}
-          <div className="face-grid">
+          {/* Right Eye */}
+          <div className="geo-eye right">
+            <div className="pupil-shape"></div>
+          </div>
 
-            {/* Eyebrows */}
-            <div className="eyebrow-row">
-              <div className={`digi-brow left ${!isAwake ? 'sad' : 'happy'}`}>
-                <div className="pixel p1"></div><div className="pixel p2"></div><div className="pixel p3"></div>
-              </div>
-              <div className={`digi-brow right ${!isAwake ? 'sad' : 'happy'}`}>
-                <div className="pixel p1"></div><div className="pixel p2"></div><div className="pixel p3"></div>
-              </div>
-            </div>
+          {/* Nose - Triangle */}
+          <div className="geo-nose"></div>
 
-            {/* Eyes (LCD Rectangles) */}
-            <div className="eyes-row">
-              <div className="digi-eye left">
-                <div className={`shutter ${!isAwake ? 'closed' : ''}`}></div>
-                <div className="pupil-rect"></div>
-              </div>
-              <div className="digi-eye right">
-                <div className={`shutter ${!isAwake ? 'closed' : ''}`}></div>
-                <div className="pupil-rect"></div>
-              </div>
-            </div>
-
-            {/* Mouth (LED Array) */}
-            <div className={`digi-mouth ${isAwake ? 'happy' : 'sad'}`}>
-              <div className="led l1"></div>
-              <div className="led l2"></div>
-              <div className="led l3"></div>
-              <div className="led l4"></div>
-              <div className="led l5"></div>
-            </div>
-
+          {/* Mouth - SemiCircle or Line */}
+          <div className="geo-mouth-container">
+            <svg width="40" height="20" viewBox="0 0 40 20" className="bauhaus-mouth">
+              <path
+                d="M 2 2 Q 20 25 38 2"
+                fill="none"
+                stroke="#1D1D1D"
+                strokeWidth="4"
+                strokeLinecap="square"
+                className={`stroke-path ${isAwake ? 'smile' : 'frown'}`}
+              />
+            </svg>
           </div>
         </div>
 
-        {/* Integrated status chin */}
-        <div className="module-chin">
-          <div className={`status-chip ${isAwake ? 'online' : 'offline'}`}>
-            <div className="chip-led"></div>
-            <span className="chip-text">{isAwake ? "SYS.ONLINE" : "SYS.OFFLINE"}</span>
-          </div>
-          <div className="model-number">MK-IV</div>
-        </div>
-      </div>
+        {/* Structural Volume Bar - Acts as a footer block */}
+        <div className="structure-bar">
+          {/* Value Label */}
+          <div className="bar-label">STORAGE</div>
 
-      {/* Industrial Fuel Gauge */}
-      <div className="gauge-container">
-        <div className="gauge-labels">
-          <span>BUFFER_CAPACITY</span>
-          <span>{Math.floor(fillPercentage)}%</span>
-        </div>
-        <div className="gauge-track">
-          {/* Tick Marks */}
-          <div className="ticks">
-            {[...Array(10)].map((_, i) => <div key={i} className="tick"></div>)}
+          {/* Geometric Bar */}
+          <div className="bar-fill-container">
+            <div className="bar-fill" style={{ width: `${fillPercentage}%` }}></div>
           </div>
-          <div className="gauge-fill" style={{ width: `${fillPercentage}%` }}></div>
+
+          {/* Numeric Typography */}
+          <div className="bar-value">{Math.floor(fillPercentage)}%</div>
         </div>
+
       </div>
 
       <style jsx>{`
         .core-unit-container {
           width: 100%;
-          max-width: 240px;
-          margin: 0 auto;
           display: flex;
-          flex-direction: column;
-          gap: 20px;
-          padding: 10px 0;
+          justify-content: center;
+          padding: 20px 0;
         }
 
-        /* --- Main Module Chassis --- */
-        .core-module {
+        /* --- Bauhaus Poster Frame --- */
+        .bauhaus-poster {
           position: relative;
-          width: 200px;
-          height: 170px;
-          background: #E0E0E0; /* Industrial Grey */
-          clip-path: polygon(
-             15px 0, 100% 0, 
-             100% 100%, 85% 100%, 
-             85% 95%, 15% 95%, 
-             15% 100%, 0 100%, 
-             0 15px
-          ); /* Chamfered corners + chin cutout */
-          border: 0px solid #none; /* Clip path replaces border */
-          /* Simulated 3D bezel via inset shadow on container or pseudo */
-          filter: drop-shadow(4px 4px 0px #1D1D1D);
+          width: 220px;
+          height: 280px; /* Tall poster format */
+          background: #F4F1EA; /* Cream Canvas */
+          border: 4px solid #1D1D1D; /* Heavy Ink Border */
           display: flex;
           flex-direction: column;
-          align-items: center;
-          padding: 12px;
-          transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+          overflow: hidden;
+          transition: transform 0.4s ease;
+          box-shadow: 12px 12px 0px rgba(0,0,0,0.15); /* Hard graphic shadow */
         }
 
-        .core-module::before {
-            /* Bezel highlight */
-            content: ''; position: absolute; top:0; left:0; right:0; bottom:0;
-            background: linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(0,0,0,0.1) 100%);
-            z-index: 1; pointer-events: none; mix-blend-mode: overlay;
+        .bauhaus-poster.state-dormant {
+            filter: grayscale(100%);
+            transform: scale(0.98);
         }
 
-        .core-module.active { animation: hover 4s ease-in-out infinite; }
-        .core-module.dormant { filter: grayscale(100%) brightness(0.8) drop-shadow(2px 2px 0px #000); transform: translateY(5px); }
-
-        /* Hardware Details */
-        .screw {
-            position: absolute; width: 6px; height: 6px;
-            background: #A0A0A0;
-            border-radius: 50%;
-            border: 1px solid #555;
-            z-index: 5;
-            box-shadow: inset 1px 1px 0 rgba(255,255,255,0.5);
-        }
-        .screw::after { content: ''; position: absolute; top: 2px; left:0; right:0; height:1px; background: #555; transform: rotate(45deg); }
-        .c-tl { top: 6px; left: 6px; }
-        .c-tr { top: 6px; right: 6px; }
-        .c-bl { bottom: 20px; left: 6px; } /* Above chin */
-        .c-br { bottom: 20px; right: 6px; }
-
-        .vent-slots {
-            position: absolute; top: 50%; transform: translateY(-50%);
-            display: flex; flex-direction: column; gap: 3px;
-        }
-        .vent-slots.left { left: 6px; }
-        .vent-slots.right { right: 6px; }
-        .vent-slots span { width: 4px; height: 12px; background: #999; border-radius: 2px; box-shadow: inset 1px 1px 2px rgba(0,0,0,0.3); }
-
-        /* --- Monitor Screen --- */
-        .monitor-screen {
-            width: 140px;
-            height: 100px;
-            background: #151515;
-            border: 2px solid #555;
-            margin-top: 4px;
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
-            z-index: 2;
-        }
-
-        /* Screen Effects */
-        .screen-glare {
-            position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
-            background: linear-gradient(rgba(255,255,255,0.05), transparent);
-            transform: rotate(30deg);
+        /* --- Grid Lines (Structural) --- */
+        .grid-line {
+            position: absolute;
+            background: #1D1D1D;
+            opacity: 0.1;
+            z-index: 0;
             pointer-events: none;
         }
+        .v-left { top:0; bottom:0; left: 25%; width: 1px; }
+        .v-right { top:0; bottom:0; right: 25%; width: 1px; }
+        .h-top { left:0; right:0; top: 70%; height: 1px; }
 
-        .scanline {
-            position: absolute; top: 0; left: 0; right: 0; height: 2px;
-            background: rgba(255, 255, 255, 0.1);
-            opacity: 0.5;
-            animation: scan 3s linear infinite;
+        /* --- Typography --- */
+        .typo-status {
+            position: absolute;
+            top: 40px;
+            right: -30px;
+            transform: rotate(90deg);
+            transform-origin: center;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; /* True Swiss */
+            font-weight: 900;
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: #1D1D1D;
+            border-bottom: 3px solid #2A9D8F; /* Teal underline */
+            padding-bottom: 4px;
+        }
+        
+        .state-dormant .typo-status {
+            border-bottom-color: #E63946; /* Red for offline */
+            color: #888;
         }
 
-        .face-grid {
+        /* --- Geometric Face --- */
+        .geo-face {
+            flex: 1;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 8px;
-            z-index: 5;
-        }
-
-        /* Digital Eyes - COLOR MATCH UPDATE: Teal #2A9D8F */
-        .eyes-row {
-            display: flex; gap: 16px;
-        }
-
-        .digi-eye {
-            width: 32px; height: 24px;
-            background: #0A2926; /* Dark Teal Off */
-            border: 1px solid #1A4D45;
+            justify-content: center;
             position: relative;
-            overflow: hidden;
-            transition: all 0.3s;
-        }
-        
-        .core-module.active .digi-eye {
-            background: #2A9D8F; /* App Theme Teal On */
-            box-shadow: 0 0 10px rgba(42, 157, 143, 0.6);
-            border: none;
-        }
-        .core-module.active .digi-eye .pupil-rect {
-            position: absolute; top: 6px; right: 6px;
-            width: 8px; height: 8px; background: #05201C;
+            z-index: 2;
+            transform: translateY(-10px);
         }
 
-        .shutter {
-            position: absolute; top:0; left:0; right:0; height:0;
-            background: #151515; z-index: 10;
-            transition: height 0.2s;
+        /* Eyes */
+        .geo-eye {
+            position: absolute;
+            width: 40px; height: 40px;
+            border: 4px solid #1D1D1D;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #F4F1EA;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 2;
         }
-        .shutter.closed { height: 100%; }
+        .geo-eye.left { left: 45px; top: 60px; }
+        .geo-eye.right { right: 45px; top: 60px; }
 
-        /* Digi Brows */
-        .eyebrow-row { display: flex; gap: 28px; width: 100%; justify-content: center; height: 6px; }
-        .digi-brow { display: flex; gap: 1px; transition: transform 0.3s; }
-        .pixel { width: 6px; height: 6px; background: #444; }
-        .active .digi-brow .pixel { background: #2A9D8F; opacity: 0.8; }
-        
-        .digi-brow.left.happy { transform: translateY(2px); } 
-        .digi-brow.right.happy { transform: translateY(2px); }
-        .digi-brow.left.sad { transform: translateY(0px) rotate(15deg); } /* Worried */
-        .digi-brow.right.sad { transform: translateY(0px) rotate(-15deg); }
-
-        /* Digi Mouth */
-        .digi-mouth {
-            display: flex; gap: 2px; height: 4px; align-items: flex-end;
+        /* Pupil Shapes */
+        .pupil-shape {
+            width: 16px; height: 16px;
+            background: #2A9D8F; /* Teal */
+            border-radius: 50%; /* Circle */
+            transition: all 0.4s ease;
         }
-        .led { width: 4px; height: 4px; background: #333; }
-        .active .digi-mouth .led { background: #2A9D8F; }
-        
-        /* Mouth Expressions */
-        .digi-mouth.happy .led:nth-child(1), .digi-mouth.happy .led:nth-child(5) { height: 2px; } /* Smile curve implied */
-        .digi-mouth.sad .led:nth-child(3) { transform: translateY(-2px); } /* Frown */
 
-        /* --- Footer Chin --- */
-        .module-chin {
-            position: absolute; bottom: 4px; left: 15%; right: 15%;
-            display: flex; justify-content: space-between; align-items: center;
+        /* Dormant State: Eyes become Lines */
+        .state-dormant .geo-eye {
+            height: 4px; 
+            border-radius: 0;
+            border: none; 
+            background: #1D1D1D;
+            transform: rotate(-15deg);
+        }
+        .state-dormant .geo-eye.right { transform: rotate(15deg); }
+        .state-dormant .pupil-shape { opacity: 0; }
+
+        /* Nose - Pure Triangle */
+        .geo-nose {
+            position: absolute;
+            top: 110px;
+            width: 0; 
+            height: 0; 
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-bottom: 14px solid #F4A261; /* Amber */
+            z-index: 1;
+        }
+
+        /* Mouth Container */
+        .geo-mouth-container {
+            position: absolute;
+            top: 140px;
         }
         
-        .status-chip {
-            display: flex; align-items: center; gap: 4px;
-            background: #111; padding: 2px 6px;
-            border: 1px solid #444;
+        .bauhaus-mouth { overflow: visible; }
+        .stroke-path {
+            transition: d 0.5s ease, stroke 0.5s ease;
         }
-        .chip-led { width: 4px; height: 4px; background: #555; }
-        .online .chip-led { background: #2A9D8F; box-shadow: 0 0 5px #2A9D8F; }
-        
-        .chip-text { font-family: var(--font-mono); font-size: 7px; color: #FFF; }
-        .model-number { font-family: var(--font-tech); font-size: 8px; color: #777; font-weight: 900; }
+        /* Smile */
+        .state-active .stroke-path { 
+            d: path("M 2 2 Q 20 25 38 2"); 
+            stroke: #1D1D1D;
+        }
+        /* Frown (Inverted) */
+        .state-dormant .stroke-path {
+            d: path("M 2 15 Q 20 0 38 15"); 
+            stroke: #E63946;
+        }
 
-        /* --- Gauge --- */
-        .gauge-container { width: 100%; display: flex; flex-direction: column; gap: 4px; }
-        .gauge-labels { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10px; color: #555; font-weight: 700; }
-        
-        .gauge-track {
-            height: 12px; background: #DDD; 
-            border: 1px solid #999;
+        /* --- Structure Bar (Footer) --- */
+        .structure-bar {
+            height: 60px;
+            background: #1D1D1D;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            gap: 16px;
+            color: #F4F1EA;
+            border-top: 4px solid #1D1D1D;
+        }
+
+        .bar-label {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            opacity: 0.7;
+        }
+
+        .bar-fill-container {
+            flex: 1;
+            height: 24px;
+            background: #333;
             position: relative;
+            border: 0px;
         }
-        .gauge-fill {
+
+        .bar-fill {
             height: 100%;
-            background: repeating-linear-gradient(
-              45deg,
-              #F4A261,
-              #F4A261 4px,
-              #E76F51 4px,
-              #E76F51 8px
-            ); /* Matches Sandy Brown / Burnt Sienna theme */
+            background: #F4A261; /* Amber */
             transition: width 0.5s ease;
-            box-shadow: 0 0 10px rgba(244, 162, 97, 0.4);
         }
-        .ticks {
-            position: absolute; top:0; bottom:0; left:0; right:0;
-            display: flex; justify-content: space-between; padding: 0 2px;
+        /* Hatch Pattern on Fill */
+        .bar-fill::after {
+            content: ''; position: absolute; top:0; bottom:0; left:0; right:0;
+            background-image: repeating-linear-gradient(
+                90deg, 
+                transparent, 
+                transparent 4px, 
+                rgba(0,0,0,0.2) 4px, 
+                rgba(0,0,0,0.2) 6px
+            );
         }
-        .tick { width: 1px; height: 100%; background: rgba(0,0,0,0.1); }
 
-        @keyframes scan { 0% { top: 0%; opacity: 0; } 50% { opacity: 0.5; } 100% { top: 100%; opacity: 0; } }
-        @keyframes hover { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+        .bar-value {
+            font-family: 'Helvetica Neue', sans-serif;
+            font-size: 18px;
+            font-weight: 900;
+            width: 40px;
+            text-align: right;
+        }
+
       `}</style>
     </div>
   );
