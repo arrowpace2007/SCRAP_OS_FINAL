@@ -145,8 +145,40 @@ export default function Home() {
         setTimeout(() => setToastMessage(null), 3000);
     };
 
-    const handleCollect = () => {
+    // Helper for Aggressive Ads
+    const playAdAndProceed = async (): Promise<boolean> => {
+        try {
+            const { AdManager } = await import("@/lib/ads/AdManager");
+            const watched = await AdManager.getInstance().showAd();
+
+            if (watched) {
+                // Server Verification
+                const initData = (window as any).Telegram?.WebApp?.initData;
+                if (initData) {
+                    await fetch('/api/ad-complete', {
+                        method: 'POST',
+                        body: JSON.stringify({ initData, adProvider: 'adsgram' })
+                    });
+                }
+                return true;
+            } else {
+                showToast("Ad not completed");
+                return false;
+            }
+        } catch (error) {
+            console.error("Ad failed", error);
+            showToast("Ad failed to load");
+            return false;
+        }
+    };
+
+    const handleCollect = async () => {
         if (gameState.currentCoins <= 0) return;
+
+        // Aggressive Ad Check
+        const authorized = await playAdAndProceed();
+        if (!authorized) return;
+
         setGameState((prev) => ({
             ...prev,
             totalCoins: prev.totalCoins + prev.currentCoins,
@@ -157,7 +189,7 @@ export default function Home() {
 
     const handleWakeUp = async (method: "ad" | "coins") => {
         if (method === "coins") {
-            const cost = gameState.currentCoins / 3; // Pay 1/3 of uncollected coins
+            const cost = gameState.currentCoins / 3;
             if (gameState.currentCoins >= cost) {
                 setGameState((prev) => {
                     const config = LEVEL_CONFIG[prev.level as keyof typeof LEVEL_CONFIG];
@@ -174,40 +206,19 @@ export default function Home() {
                 showToast("Not enough coins!");
             }
         } else {
-            // Ad logic
-            try {
-                const { AdManager } = await import("@/lib/ads/AdManager");
-                const watched = await AdManager.getInstance().showAd();
-
-                if (watched) {
-                    // Call API to verify and log
-                    const initData = (window as any).Telegram?.WebApp?.initData;
-                    if (initData) {
-                        await fetch('/api/ad-complete', {
-                            method: 'POST',
-                            body: JSON.stringify({
-                                initData,
-                                adProvider: 'adsgram'
-                            })
-                        });
-                    }
-
-                    setGameState((prev) => {
-                        const config = LEVEL_CONFIG[prev.level as keyof typeof LEVEL_CONFIG];
-                        return {
-                            ...prev,
-                            isAwake: true,
-                            wakeTimeRemaining: config.wakeTime,
-                            lastUpdateTime: Date.now(),
-                        };
-                    });
-                    showToast("System Recharged!");
-                } else {
-                    showToast("Ad not completed");
-                }
-            } catch (error) {
-                console.error("Ad failed", error);
-                showToast("Ad failed to load");
+            // Ad Check
+            const authorized = await playAdAndProceed();
+            if (authorized) {
+                setGameState((prev) => {
+                    const config = LEVEL_CONFIG[prev.level as keyof typeof LEVEL_CONFIG];
+                    return {
+                        ...prev,
+                        isAwake: true,
+                        wakeTimeRemaining: config.wakeTime,
+                        lastUpdateTime: Date.now(),
+                    };
+                });
+                showToast("System Recharged!");
             }
         }
     };
@@ -260,6 +271,7 @@ export default function Home() {
                         onCollect={handleCollect}
                         onWakeUp={handleWakeUp}
                         onSpin={handleSpin}
+                        onBeforeSpin={playAdAndProceed}
                     />
                 )}
                 {activeTab === "boost" && (
