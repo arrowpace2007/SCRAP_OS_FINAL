@@ -10,15 +10,55 @@ interface BankSectionProps {
     onWithdraw: (address: string, amount: number) => void;
 }
 
-// ... Icons ...
+// Icons
+const IconShare = () => (
+    <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="2">
+        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+        <polyline points="16 6 12 2 8 6" />
+        <line x1="12" y1="2" x2="12" y2="15" />
+    </svg>
+);
+
+const IconWallet = () => (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M3 3h18v18H3V3zm2 2v14h14V5H5zm4 4h6v2H9V9zm0 4h6v2H9v-2z" />
+    </svg>
+);
+
+// Helper to shorten wallet address
+const shortenAddress = (address: string) => {
+    if (!address) return "";
+    return `${address.slice(0, 6)}...${address.slice(-4)}`;
+};
 
 export const BankSection: FC<BankSectionProps> = ({ gameState, tonPrice, onWithdraw }) => {
-    // ... hooks ...
+    // Real TON Connect hooks
     const [tonConnectUI] = useTonConnectUI();
     const wallet = useTonWallet();
     const [isWithdrawing, setIsWithdrawing] = useState(false);
 
-    // ...
+    const isConnected = !!wallet;
+    const walletAddress = wallet?.account?.address || "";
+
+    const handleConnect = async () => {
+        if (isConnected) {
+            // Disconnect if already connected
+            await tonConnectUI.disconnect();
+        } else {
+            // Open the TON Connect modal
+            await tonConnectUI.openModal();
+        }
+    };
+
+    const handleInvite = () => {
+        const inviteLink = "https://t.me/share/url?url=https://t.me/YourBotName&text=Join%20me%20mining%20TON!";
+        // Check if Telegram WebApp is available
+        if (typeof window !== 'undefined' && (window as any).Telegram?.WebApp) {
+            (window as any).Telegram.WebApp.openTelegramLink(inviteLink);
+        } else {
+            window.open(inviteLink, '_blank');
+        }
+    };
 
     const handleWithdraw = async () => {
         if (!canWithdraw) return;
@@ -391,4 +431,3 @@ export const BankSection: FC<BankSectionProps> = ({ gameState, tonPrice, onWithd
         </div>
     );
 };
-

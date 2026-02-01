@@ -278,6 +278,42 @@ export default function Home() {
         });
     };
 
+    const handleWithdraw = async (address: string, amount: number) => {
+        try {
+            const initData = (window as any).Telegram?.WebApp?.initData;
+            if (!initData) {
+                if (process.env.NODE_ENV !== 'development') {
+                    showToast("Open in Telegram to withdraw");
+                    return;
+                }
+            }
+
+            // Optimistic update
+            const oldState = { ...gameState };
+            setGameState(prev => ({ ...prev, totalCoins: 0 }));
+
+            const res = await fetch("/api/withdrawals/create", {
+                method: "POST",
+                body: JSON.stringify({
+                    initData: initData || "dev_mock_data",
+                    address,
+                    amount
+                })
+            });
+
+            if (!res.ok) {
+                // Revert if failed
+                setGameState(oldState);
+                showToast("Network Error - Try Again");
+            } else {
+                showToast("Withdrawal Request Sent!");
+            }
+        } catch (e) {
+            console.error(e);
+            showToast("Error processing request");
+        }
+    };
+
     if (!isLoaded) return <LoadingScreen />;
 
     const levelConfig = LEVEL_CONFIG[gameState.level as keyof typeof LEVEL_CONFIG];
@@ -309,6 +345,7 @@ export default function Home() {
                     <BankSection
                         gameState={gameState}
                         tonPrice={5.50} // Mock price
+                        onWithdraw={handleWithdraw}
                     />
                 )}
             </div>
