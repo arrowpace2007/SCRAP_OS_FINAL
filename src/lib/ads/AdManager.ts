@@ -35,32 +35,13 @@ export class AdManager {
      * Call this on app mount
      */
     public async init(): Promise<void> {
-        addLog("AdManager: Init called");
-        if (!this.blockId) {
-            addLog("ERR: No Block ID");
-            return;
-        }
-
-        if (!document.getElementById("adsgram-script")) {
-            addLog(`AdManager: Loading script for ${this.blockId}`);
-            const script = document.createElement("script");
-            script.id = "adsgram-script";
-            script.src = `https://adsgram.ai/js/adsgram.js?blockId=${this.blockId}`;
-            script.async = true;
-            script.onload = () => {
-                addLog("AdManager: Script Loaded");
-                this.isScriptLoaded = true;
-            };
-            script.onerror = (e) => {
-                addLog(`AdManager: Script Failed ${e}`);
-            };
-            document.body.appendChild(script);
-        } else {
-            addLog("AdManager: Script already exists");
-            this.isScriptLoaded = true;
-        }
+        addLog("AdManager: Init called (Script handled by AdScript)");
     }
 
+    /**
+     * Show a rewarded video ad
+     * Returns true if user watched the ad, false otherwise
+     */
     public async showAd(): Promise<boolean> {
         addLog("AdManager: showAd() requested");
 
@@ -70,9 +51,13 @@ export class AdManager {
                 return false;
             }
 
-            if (!window.Adsgram && !this.isScriptLoaded) {
-                addLog("ERR: Script not loaded yet");
-                return false;
+            // Poll for Adsgram existence (in case script is still loading)
+            // Retry 20 times (10 seconds)
+            let attempts = 0;
+            while (!window.Adsgram && attempts < 20) {
+                if (attempts % 4 === 0) addLog(`AdManager: Waiting for script... (${attempts + 1}/20)`);
+                await new Promise(resolve => setTimeout(resolve, 500));
+                attempts++;
             }
 
             if (window.Adsgram) {
@@ -90,11 +75,13 @@ export class AdManager {
                 addLog("AdManager: Ad Success!");
                 return true;
             } else {
-                addLog("ERR: window.Adsgram missing despite script load");
+                addLog("ERR: Adsgram script timeout - not found");
+                // TODO: Monitor this error - it means the script is blocked or network failed
             }
         } catch (error: any) {
             addLog(`AdManager Err: ${error?.message || error}`);
             console.error("Adsgram error/skip:", error);
+            // Fallback to Monetag would go here
             return this.showMonetagFallback();
         }
 
