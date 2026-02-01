@@ -3,217 +3,298 @@
 import { FC } from "react";
 
 interface CoreUnitProps {
-  isAwake: boolean;
-  batteryPercent: number;
+    isAwake: boolean;
+    currentCoins: number;
+    capacity: number;
 }
 
-export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, batteryPercent }) => {
-  // Clamp percentage
-  const fill = Math.min(100, Math.max(0, batteryPercent));
+export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity }) => {
+    const fillPercentage = Math.min(100, (currentCoins / capacity) * 100);
 
-  return (
-    <div className="core-unit-container">
+    return (
+        <div className="core-unit-container">
+            {/* Main Chassis */}
+            <div className={`core-chassis ${isAwake ? "active" : "dormant"}`}>
+                {/* Sensor Array (Face) - High Contrast */}
+                <div className="sensor-array">
+                    {/* Left Eye - Optic Lens */}
+                    <div className="optic-unit left">
+                        <div className="lens-shutter"></div>
+                        <div className="lens-core"></div>
+                    </div>
 
-      {/* 1. Status Text - Isolated Top */}
-      <div className={`status-label ${isAwake ? 'active' : 'offline'}`}>
-        {isAwake ? "SYSTEM_ACTIVE" : "SYSTEM_OFFLINE"}
-      </div>
+                    {/* Bridge */}
+                    <div className="bridge-connector"></div>
 
-      {/* 2. The Face - "Less Uniform" & Organic/Geometric Hybrid */}
-      <div className={`core-face-shape ${isAwake ? "awake" : "sleep"}`}>
+                    {/* Right Eye - Data Sensor */}
+                    <div className="optic-unit right">
+                        <div className="d-pad-eye">
+                            <div className="d-dot"></div>
+                            <div className="d-dot"></div>
+                            <div className="d-dot"></div>
+                            <div className="d-dot active"></div>
+                        </div>
+                    </div>
+                </div>
 
-        <div className="face-inner">
-          {/* Left Eye: Vertical Black Oval */}
-          <div className="vertical-eye left">
-            {isAwake && <div className="pupil-dot"></div>}
-          </div>
+                {/* Input/Mouth Slot */}
+                <div className="input-slot">
+                    <div className="slot-line"></div>
+                </div>
 
-          {/* Right Eye: Vertical Black Oval */}
-          <div className="vertical-eye right">
-            {isAwake && <div className="pupil-dot"></div>}
-          </div>
+                {/* Status Light */}
+                <div className="status-indicator">
+                    <div className={`status-led ${isAwake ? "led-green" : "led-red"}`}></div>
+                    <span className="status-text">{isAwake ? "ONLINE" : "OFFLINE"}</span>
+                </div>
 
-          {/* Nose - Subtle */}
-          <div className="tiny-nose"></div>
+                {/* Deco Corners */}
+                <div className="corner c-tl"></div>
+                <div className="corner c-tr"></div>
+                <div className="corner c-bl"></div>
+                <div className="corner c-br"></div>
+            </div>
 
-          {/* Mouth - Simple Geometric Stroke */}
-          <div className="mouth-area">
-            <svg width="30" height="12" viewBox="0 0 30 12" className="mouth-svg">
-              <path
-                d="M 2 2 Q 15 12 28 2"
-                fill="none"
-                stroke="#1D1D1D"
-                strokeWidth="3"
-                strokeLinecap="round"
-                className={`mouth-stroke ${isAwake ? 'smile' : 'frown'}`}
-              />
-            </svg>
-          </div>
-        </div>
-      </div>
+            {/* Extraction Volume */}
+            <div className="volume-indicator">
+                <div className="volume-header">
+                    <span className="v-label">EXT. CAPACITY</span>
+                    <span className="v-val">{Math.floor(fillPercentage)}%</span>
+                </div>
+                <div className="volume-track">
+                    {/* Industrial segment markers */}
+                    <div className="track-marker" style={{ left: '25%' }}></div>
+                    <div className="track-marker" style={{ left: '50%' }}></div>
+                    <div className="track-marker" style={{ left: '75%' }}></div>
 
-      {/* 3. Battery Stats - Isolated Bottom */}
-      <div className="stats-container">
-        <div className="battery-label">BATTERY_LEVEL</div>
-        <div className="battery-bar-track">
-          <div
-            className="battery-bar-fill"
-            style={{ width: `${fill}%` }}
-          ></div>
-        </div>
-        <div className="battery-value">{Math.floor(fill)}%</div>
-      </div>
+                    <div
+                        className="volume-fill"
+                        style={{ width: `${fillPercentage}%` }}
+                    ></div>
+                </div>
+            </div>
 
-      <style jsx>{`
+            <style jsx>{`
         .core-unit-container {
           width: 100%;
+          max-width: 280px; /* Mobile safe width */
+          margin: 0 auto;
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+        }
+
+        .core-chassis {
+          position: relative;
+          aspect-ratio: 1;
+          background: #F5F0E6; /* Off-white */
+          border: 4px solid #1D1D1D;
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: 16px;
-          padding: 10px 0;
+          justify-content: center;
+          box-shadow: 6px 6px 0px #1D1D1D;
+          transition: all 0.3s ease;
+          overflow: hidden;
         }
 
-        /* --- 1. Status Label --- */
-        .status-label {
-            font-family: 'Helvetica Neue', sans-serif;
-            font-size: 10px;
-            font-weight: 800;
-            letter-spacing: 2px;
-            color: #1D1D1D;
-            text-transform: uppercase;
-            border-bottom: 2px solid transparent;
-            padding-bottom: 2px;
-        }
-        .status-label.active { border-bottom-color: #2A9D8F; } /* Teal */
-        .status-label.offline { border-bottom-color: #E63946; color: #888; }
-
-        /* --- 2. Face Shape --- */
-        .core-face-shape {
-            position: relative;
-            width: 140px;
-            height: 130px;
-            background: #F4F1EA; /* Cream/Off-White */
-            /* "Less Uniform": Asymmetrical Squircle */
-            border-radius: 45% 55% 40% 60% / 50% 45% 55% 50%;
-            border: 3px solid #1D1D1D;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 8px 8px 0px rgba(0,0,0,0.1);
-            transition: all 0.5s ease;
-            animation: breathe 6s ease-in-out infinite;
+        .core-chassis.dormant {
+          background: #D3CDC0;
+          opacity: 0.9;
+          filter: grayscale(100%);
         }
 
-        .core-face-shape.sleep {
-            background: #E0E0E0;
-            transform: scale(0.95) rotate(-2deg);
-            filter: grayscale(100%);
-            animation: none;
+        .sensor-array {
+          display: flex;
+          align-items: center;
+          gap: 20px;
+          margin-bottom: 24px;
         }
 
-        .face-inner {
-            position: relative;
-            width: 100%; height: 100%;
+        .optic-unit {
+          width: 60px;
+          height: 60px;
+          background: #1D1D1D;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          position: relative;
+        }
+        
+        .optic-unit.left {
+           border-radius: 50%;
+           border: 3px solid #1D1D1D;
+           background: #F5F0E6; /* Cutout style */
+           overflow: hidden;
+        }
+        
+        .lens-core {
+           width: 24px;
+           height: 24px;
+           background: #1D1D1D;
+           border-radius: 50%;
+           animation: scan 4s infinite ease-in-out;
+        }
+        
+        .lens-shutter {
+           position: absolute;
+           top: 0; left: 0; right: 0; height: 0%;
+           background: #1D1D1D;
+           animation: blink 5s infinite;
         }
 
-        /* Vertical Oval Eyes */
-        .vertical-eye {
-            position: absolute;
-            top: 40px;
-            width: 24px;   /* Narrow */
-            height: 42px;  /* Tall */
-            background: #1D1D1D; /* Black */
-            border-radius: 12px; /* Pill/Oval shape */
-            display: flex;
-            justify-content: center;
-            align-items: center; /* Center pupils */
-            transition: height 0.3s ease;
-        }
-        .vertical-eye.left { left: 35px; }
-        .vertical-eye.right { right: 35px; }
-
-        .core-face-shape.sleep .vertical-eye {
-            height: 6px; /* Squint/Closed */
-            top: 55px;
+        .optic-unit.right {
+           border-radius: 8px;
+           background: #1D1D1D;
         }
 
-        /* Small White Dot Pupils */
-        .pupil-dot {
-            width: 6px; 
-            height: 6px; 
-            background: #FFF; 
-            border-radius: 50%;
-            position: absolute;
-            top: 8px; /* High gaze usually looks cuter */
-            right: 6px;
+        .d-pad-eye {
+           display: grid;
+           grid-template-columns: 1fr 1fr;
+           gap: 4px;
         }
 
-        /* Nose */
-        .tiny-nose {
-            position: absolute;
-            top: 85px; left: 50%; transform: translateX(-50%);
-            width: 6px; height: 6px;
-            background: #F4A261; /* Amber dot */
-            border-radius: 50%;
+        .d-dot {
+           width: 8px;
+           height: 8px;
+           background: #555;
+           border-radius: 50%;
         }
 
-        /* Mouth */
-        .mouth-area {
-            position: absolute;
-            bottom: 20px;
-            width: 100%;
-            display: flex;
-            justify-content: center;
-        }
-        .mouth-stroke { transition: d 0.4s ease; }
-        .core-face-shape.sleep .mouth-stroke { d: path("M 2 8 Q 15 2 28 8"); stroke: #555; }
-
-        /* --- 3. Battery Stats (Outside Face) --- */
-        .stats-container {
-            width: 160px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
+        .d-dot.active {
+           background: #E63946;
+           box-shadow: 0 0 8px #E63946;
+           animation: pulse-fast 1s infinite;
         }
 
-        .battery-label {
-            font-family: var(--font-mono);
-            font-size: 9px;
-            font-weight: 700;
-            color: #888;
-            letter-spacing: 0.5px;
+        .bridge-connector {
+           width: 30px;
+           height: 8px;
+           background: #1D1D1D;
+           border-radius: 4px;
         }
 
-        .battery-bar-track {
-            width: 100%;
-            height: 12px;
-            background: #FFF;
-            border: 2px solid #1D1D1D;
-            border-radius: 6px; /* Slight roundness for standalone UI */
+        .input-slot {
+           width: 60px;
+           height: 12px;
+           background: #2D2D2D;
+           border-radius: 6px;
+           display: flex;
+           align-items: center;
+           justify-content: center;
         }
 
-        .battery-bar-fill {
-            height: 100%;
-            background: #F4A261; /* Amber for Battery now as per prev instruction, or Teal? Previous code used Teal. I'll use Amber to match "Energy" traditionally */
-            background: #2A9D8F; /* Wait, in step 1091 I wrote teal for battery. Let's stick to Teal for 'System Active' and Battery, or Amber. User said 'match current colors'. Teal is System. Amber is Storage. Battery is usually Energy/Amber or Green/Teal. Let's use Teal to match the 'System Active' theme. */
-            border-radius: 4px;
-            transition: width 0.5s ease;
+        .slot-line {
+           width: 50px;
+           height: 2px;
+           background: #000;
         }
 
-        .battery-value {
-            font-family: var(--font-mono);
-            font-size: 10px;
-            font-weight: 800;
-            color: #1D1D1D;
-            text-align: right;
+        .status-indicator {
+           position: absolute;
+           top: 12px;
+           left: 12px;
+           display: flex;
+           align-items: center;
+           gap: 6px;
+           background: #1D1D1D;
+           padding: 4px 8px;
+           border: 1px solid #1D1D1D;
         }
 
-        @keyframes breathe {
-            0%, 100% { border-radius: 45% 55% 40% 60% / 50% 45% 55% 50%; transform: translateY(0); }
-            50% { border-radius: 50% 50% 50% 50% / 50% 50% 50% 50%; transform: translateY(-3px); }
+        .status-text {
+           font-family: var(--font-mono);
+           font-size: 10px;
+           color: #fff;
+           letter-spacing: 1px;
+        }
+
+        .status-led {
+           width: 6px;
+           height: 6px;
+           border-radius: 50%;
+        }
+
+        .led-green { background: #00FF00; box-shadow: 0 0 5px #00FF00; }
+        .led-red { background: #FF0000; }
+
+        .corner {
+           position: absolute;
+           width: 12px;
+           height: 12px;
+           border: 2px solid #E63946;
+        }
+        
+        .c-tl { top: 4px; left: 4px; border-right: none; border-bottom: none; }
+        .c-tr { top: 4px; right: 4px; border-left: none; border-bottom: none; }
+        .c-bl { bottom: 4px; left: 4px; border-right: none; border-top: none; }
+        .c-br { bottom: 4px; right: 4px; border-left: none; border-top: none; }
+
+        .volume-indicator {
+           border: 2px solid #1D1D1D;
+           padding: 4px;
+           background: #fff;
+        }
+
+        .volume-header {
+           display: flex;
+           justify-content: space-between;
+           margin-bottom: 4px;
+           font-family: var(--font-tech);
+           font-size: 10px;
+           color: #666;
+           letter-spacing: 1px;
+        }
+
+        .v-val { font-weight: 700; color: #1D1D1D; }
+
+        .volume-track {
+           height: 14px;
+           background: #ddd;
+           border: 1px solid #1D1D1D;
+           position: relative;
+        }
+
+        .volume-fill {
+           height: 100%;
+           background: #E63946;
+           transition: width 0.3s ease;
+           /* Striped pattern */
+           background-image: linear-gradient(
+             45deg,
+             rgba(255, 255, 255, 0.15) 25%,
+             transparent 25%,
+             transparent 50%,
+             rgba(255, 255, 255, 0.15) 50%,
+             rgba(255, 255, 255, 0.15) 75%,
+             transparent 75%,
+             transparent
+           );
+           background-size: 10px 10px;
+        }
+
+        .track-marker {
+           position: absolute;
+           top: 0; bottom: 0; width: 1px;
+           background: rgba(29, 29, 29, 0.3);
+           z-index: 2;
+        }
+
+        @keyframes blink {
+           0%, 45%, 55%, 100% { height: 0%; }
+           50% { height: 100%; }
+        }
+
+        @keyframes scan {
+           0%, 100% { transform: scale(1); }
+           50% { transform: scale(0.8); }
+        }
+
+        @keyframes pulse-fast {
+           0%, 100% { opacity: 1; }
+           50% { opacity: 0.5; }
         }
       `}</style>
-    </div>
-  );
+        </div>
+    );
 };
