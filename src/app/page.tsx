@@ -280,6 +280,10 @@ export default function Home() {
 
             <BottomNav activeTab={activeTab} onTabChange={setActiveTab} />
             {toastMessage && <Toast message={toastMessage} onClose={() => setToastMessage(null)} />}
+
+            {/* Debug Console - Remove in Production */}
+            <DebugConsole />
+            <div style={{ position: 'fixed', bottom: 10, left: 10, zIndex: 9998, opacity: 0.3, pointerEvents: 'none', color: 'white', fontSize: '10px' }}>v2.1-debug</div>
         </main>
     );
 }

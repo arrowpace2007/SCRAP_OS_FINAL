@@ -1,4 +1,5 @@
 import { GAME_CONFIG } from "../game/config";
+import { addLog } from "../../components/DebugConsole";
 
 declare global {
     interface Window {
