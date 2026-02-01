@@ -14,11 +14,29 @@ export function Providers({ children }: ProvidersProps) {
         : 'https://ton-miner.app/tonconnect-manifest.json';
 
     useEffect(() => {
-        // Signal to Telegram that the Mini App is ready
-        if (typeof window !== 'undefined' && (window as any).Telegram?.WebApp) {
-            const tg = (window as any).Telegram.WebApp;
-            tg.ready();
-            tg.expand();
+        // Robust initialization for Telegram Mini App
+        const initTelegram = () => {
+            if (typeof window !== 'undefined' && (window as any).Telegram?.WebApp) {
+                const tg = (window as any).Telegram.WebApp;
+                tg.ready();
+                tg.expand();
+                console.log("Telegram WebApp initialized");
+                return true;
+            }
+            return false;
+        };
+
+        // Try immediately
+        if (!initTelegram()) {
+            // If not ready, poll every 100ms for up to 10 seconds to waiting for script load
+            const interval = setInterval(() => {
+                if (initTelegram()) {
+                    clearInterval(interval);
+                }
+            }, 100);
+
+            // Safety timeout
+            setTimeout(() => clearInterval(interval), 10000);
         }
     }, []);
 
