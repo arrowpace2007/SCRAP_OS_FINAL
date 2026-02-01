@@ -3,17 +3,20 @@
 import { useEffect, useState } from "react";
 
 export const LoadingScreen = () => {
+    const [dots, setDots] = useState("");
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setDots((prev) => (prev.length >= 3 ? "" : prev + "."));
+        }, 500);
+        return () => clearInterval(interval);
+    }, []);
+
     return (
         <div className="loading-screen">
-            <div className="loader-content">
-                <div className="bauhaus-loader">
-                    <div className="c-center"></div>
-                    <div className="orbit-path">
-                        <div className="c-orbit"></div>
-                    </div>
-                </div>
-
-                <h1 className="title">TON MINER</h1>
+            <div className="terminal-loader">
+                <span className="text">LOADING{dots}</span>
+                <span className="cursor">_</span>
             </div>
 
             <style jsx>{`
@@ -28,68 +31,29 @@ export const LoadingScreen = () => {
                     z-index: 9999;
                 }
 
-                .loader-content {
-                    display: flex;
-                    flex-direction: column;
-                    align-items: center;
-                    gap: 30px;
-                }
-
-                .bauhaus-loader {
-                    position: relative;
-                    width: 80px;
-                    height: 80px;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                }
-
-                .c-center {
-                    width: 20px;
-                    height: 20px;
-                    background: #1D1D1D;
-                    border-radius: 50%;
-                }
-
-                .orbit-path {
-                    position: absolute;
-                    width: 100%;
-                    height: 100%;
-                    border: 2px solid rgba(29, 29, 29, 0.1);
-                    border-radius: 50%;
-                    animation: spin 2s linear infinite;
-                }
-
-                .c-orbit {
-                    position: absolute;
-                    top: -6px;
-                    left: 50%;
-                    transform: translateX(-50%);
-                    width: 12px;
-                    height: 12px;
-                    background: #E63946;
-                    border-radius: 50%;
-                    box-shadow: 0 0 10px rgba(230, 57, 70, 0.4);
-                }
-
-                .title {
-                    font-family: 'Rajdhani', sans-serif;
-                    font-size: 1.5rem;
+                .terminal-loader {
+                    font-family: 'Share Tech Mono', monospace;
+                    font-size: 2rem;
                     font-weight: 700;
-                    letter-spacing: 4px;
-                    margin: 0;
-                    opacity: 0.8;
-                    animation: fadePulse 2s ease-in-out infinite;
+                    letter-spacing: 2px;
+                    display: flex;
+                    align-items: center;
                 }
 
-                @keyframes spin {
-                    from { transform: rotate(0deg); }
-                    to { transform: rotate(360deg); }
+                .text {
+                    display: inline-block;
+                    min-width: 160px; /* Prevent jitter */
                 }
 
-                @keyframes fadePulse {
-                    0%, 100% { opacity: 0.5; }
-                    50% { opacity: 1; }
+                .cursor {
+                    animation: blink 1s step-end infinite;
+                    color: #E63946;
+                    margin-left: 4px;
+                }
+
+                @keyframes blink {
+                    0%, 100% { opacity: 1; }
+                    50% { opacity: 0; }
                 }
             `}</style>
         </div>
