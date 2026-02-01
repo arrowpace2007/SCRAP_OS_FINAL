@@ -4,269 +4,215 @@ import { FC } from "react";
 
 interface CoreUnitProps {
   isAwake: boolean;
-  currentCoins: number;
-  capacity: number;
+  batteryPercent: number;
 }
 
-export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity }) => {
-  const fillPercentage = Math.min(100, (currentCoins / capacity) * 100);
+export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, batteryPercent }) => {
+  // Clamp percentage
+  const fill = Math.min(100, Math.max(0, batteryPercent));
 
   return (
     <div className="core-unit-container">
-      {/* Pure Bauhaus - Swiss Grid Composition */}
-      <div className={`bauhaus-poster ${isAwake ? "state-active" : "state-dormant"}`}>
 
-        {/* Geometric Background Grid */}
-        <div className="grid-line v-left"></div>
-        <div className="grid-line v-right"></div>
-        <div className="grid-line h-top"></div>
+      {/* 1. Status Text - Isolated Top */}
+      <div className={`status-label ${isAwake ? 'active' : 'offline'}`}>
+        {isAwake ? "SYSTEM_ACTIVE" : "SYSTEM_OFFLINE"}
+      </div>
 
-        {/* Status Typography - Sideways anchored */}
-        <div className="typo-status">
-          <span>{isAwake ? "SYSTEM_ACTIVE" : "SYSTEM_OFFLINE"}</span>
-        </div>
+      {/* 2. The Face - "Less Uniform" & Organic/Geometric Hybrid */}
+      <div className={`core-face-shape ${isAwake ? "awake" : "sleep"}`}>
 
-        {/* The Face Composition */}
-        <div className="geo-face">
-          {/* Left Eye */}
-          <div className="geo-eye left">
-            <div className="pupil-shape"></div>
+        <div className="face-inner">
+          {/* Left Eye: Vertical Black Oval */}
+          <div className="vertical-eye left">
+            {isAwake && <div className="pupil-dot"></div>}
           </div>
 
-          {/* Right Eye */}
-          <div className="geo-eye right">
-            <div className="pupil-shape"></div>
+          {/* Right Eye: Vertical Black Oval */}
+          <div className="vertical-eye right">
+            {isAwake && <div className="pupil-dot"></div>}
           </div>
 
-          {/* Nose - Triangle */}
-          <div className="geo-nose"></div>
+          {/* Nose - Subtle */}
+          <div className="tiny-nose"></div>
 
-          {/* Mouth - SemiCircle or Line */}
-          <div className="geo-mouth-container">
-            <svg width="40" height="20" viewBox="0 0 40 20" className="bauhaus-mouth">
+          {/* Mouth - Simple Geometric Stroke */}
+          <div className="mouth-area">
+            <svg width="30" height="12" viewBox="0 0 30 12" className="mouth-svg">
               <path
-                d="M 2 2 Q 20 25 38 2"
+                d="M 2 2 Q 15 12 28 2"
                 fill="none"
                 stroke="#1D1D1D"
-                strokeWidth="4"
-                strokeLinecap="square"
-                className={`stroke-path ${isAwake ? 'smile' : 'frown'}`}
+                strokeWidth="3"
+                strokeLinecap="round"
+                className={`mouth-stroke ${isAwake ? 'smile' : 'frown'}`}
               />
             </svg>
           </div>
         </div>
+      </div>
 
-        {/* Structural Volume Bar - Acts as a footer block */}
-        <div className="structure-bar">
-          {/* Value Label */}
-          <div className="bar-label">STORAGE</div>
-
-          {/* Geometric Bar */}
-          <div className="bar-fill-container">
-            <div className="bar-fill" style={{ width: `${fillPercentage}%` }}></div>
-          </div>
-
-          {/* Numeric Typography */}
-          <div className="bar-value">{Math.floor(fillPercentage)}%</div>
+      {/* 3. Battery Stats - Isolated Bottom */}
+      <div className="stats-container">
+        <div className="battery-label">BATTERY_LEVEL</div>
+        <div className="battery-bar-track">
+          <div
+            className="battery-bar-fill"
+            style={{ width: `${fill}%` }}
+          ></div>
         </div>
-
+        <div className="battery-value">{Math.floor(fill)}%</div>
       </div>
 
       <style jsx>{`
         .core-unit-container {
           width: 100%;
           display: flex;
-          justify-content: center;
-          padding: 20px 0;
-        }
-
-        /* --- Bauhaus Poster Frame --- */
-        .bauhaus-poster {
-          position: relative;
-          width: 220px;
-          height: 280px; /* Tall poster format */
-          background: #F4F1EA; /* Cream Canvas */
-          border: 4px solid #1D1D1D; /* Heavy Ink Border */
-          display: flex;
           flex-direction: column;
-          overflow: hidden;
-          transition: transform 0.4s ease;
-          box-shadow: 12px 12px 0px rgba(0,0,0,0.15); /* Hard graphic shadow */
+          align-items: center;
+          gap: 16px;
+          padding: 10px 0;
         }
 
-        .bauhaus-poster.state-dormant {
-            filter: grayscale(100%);
-            transform: scale(0.98);
-        }
-
-        /* --- Grid Lines (Structural) --- */
-        .grid-line {
-            position: absolute;
-            background: #1D1D1D;
-            opacity: 0.1;
-            z-index: 0;
-            pointer-events: none;
-        }
-        .v-left { top:0; bottom:0; left: 25%; width: 1px; }
-        .v-right { top:0; bottom:0; right: 25%; width: 1px; }
-        .h-top { left:0; right:0; top: 70%; height: 1px; }
-
-        /* --- Typography --- */
-        .typo-status {
-            position: absolute;
-            top: 40px;
-            right: -30px;
-            transform: rotate(90deg);
-            transform-origin: center;
-            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; /* True Swiss */
-            font-weight: 900;
+        /* --- 1. Status Label --- */
+        .status-label {
+            font-family: 'Helvetica Neue', sans-serif;
             font-size: 10px;
+            font-weight: 800;
             letter-spacing: 2px;
             color: #1D1D1D;
-            border-bottom: 3px solid #2A9D8F; /* Teal underline */
-            padding-bottom: 4px;
+            text-transform: uppercase;
+            border-bottom: 2px solid transparent;
+            padding-bottom: 2px;
         }
-        
-        .state-dormant .typo-status {
-            border-bottom-color: #E63946; /* Red for offline */
-            color: #888;
+        .status-label.active { border-bottom-color: #2A9D8F; } /* Teal */
+        .status-label.offline { border-bottom-color: #E63946; color: #888; }
+
+        /* --- 2. Face Shape --- */
+        .core-face-shape {
+            position: relative;
+            width: 140px;
+            height: 130px;
+            background: #F4F1EA; /* Cream/Off-White */
+            /* "Less Uniform": Asymmetrical Squircle */
+            border-radius: 45% 55% 40% 60% / 50% 45% 55% 50%;
+            border: 3px solid #1D1D1D;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 8px 8px 0px rgba(0,0,0,0.1);
+            transition: all 0.5s ease;
+            animation: breathe 6s ease-in-out infinite;
         }
 
-        /* --- Geometric Face --- */
-        .geo-face {
-            flex: 1;
+        .core-face-shape.sleep {
+            background: #E0E0E0;
+            transform: scale(0.95) rotate(-2deg);
+            filter: grayscale(100%);
+            animation: none;
+        }
+
+        .face-inner {
+            position: relative;
+            width: 100%; height: 100%;
+        }
+
+        /* Vertical Oval Eyes */
+        .vertical-eye {
+            position: absolute;
+            top: 40px;
+            width: 24px;   /* Narrow */
+            height: 42px;  /* Tall */
+            background: #1D1D1D; /* Black */
+            border-radius: 12px; /* Pill/Oval shape */
+            display: flex;
+            justify-content: center;
+            align-items: center; /* Center pupils */
+            transition: height 0.3s ease;
+        }
+        .vertical-eye.left { left: 35px; }
+        .vertical-eye.right { right: 35px; }
+
+        .core-face-shape.sleep .vertical-eye {
+            height: 6px; /* Squint/Closed */
+            top: 55px;
+        }
+
+        /* Small White Dot Pupils */
+        .pupil-dot {
+            width: 6px; 
+            height: 6px; 
+            background: #FFF; 
+            border-radius: 50%;
+            position: absolute;
+            top: 8px; /* High gaze usually looks cuter */
+            right: 6px;
+        }
+
+        /* Nose */
+        .tiny-nose {
+            position: absolute;
+            top: 85px; left: 50%; transform: translateX(-50%);
+            width: 6px; height: 6px;
+            background: #F4A261; /* Amber dot */
+            border-radius: 50%;
+        }
+
+        /* Mouth */
+        .mouth-area {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+        .mouth-stroke { transition: d 0.4s ease; }
+        .core-face-shape.sleep .mouth-stroke { d: path("M 2 8 Q 15 2 28 8"); stroke: #555; }
+
+        /* --- 3. Battery Stats (Outside Face) --- */
+        .stats-container {
+            width: 160px;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            z-index: 2;
-            transform: translateY(-10px);
+            gap: 6px;
         }
 
-        /* Eyes */
-        .geo-eye {
-            position: absolute;
-            width: 40px; height: 40px;
-            border: 4px solid #1D1D1D;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #F4F1EA;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            z-index: 2;
-        }
-        .geo-eye.left { left: 45px; top: 60px; }
-        .geo-eye.right { right: 45px; top: 60px; }
-
-        /* Pupil Shapes */
-        .pupil-shape {
-            width: 16px; height: 16px;
-            background: #2A9D8F; /* Teal */
-            border-radius: 50%; /* Circle */
-            transition: all 0.4s ease;
-        }
-
-        /* Dormant State: Eyes become Lines */
-        .state-dormant .geo-eye {
-            height: 4px; 
-            border-radius: 0;
-            border: none; 
-            background: #1D1D1D;
-            transform: rotate(-15deg);
-        }
-        .state-dormant .geo-eye.right { transform: rotate(15deg); }
-        .state-dormant .pupil-shape { opacity: 0; }
-
-        /* Nose - Pure Triangle */
-        .geo-nose {
-            position: absolute;
-            top: 110px;
-            width: 0; 
-            height: 0; 
-            border-left: 8px solid transparent;
-            border-right: 8px solid transparent;
-            border-bottom: 14px solid #F4A261; /* Amber */
-            z-index: 1;
-        }
-
-        /* Mouth Container */
-        .geo-mouth-container {
-            position: absolute;
-            top: 140px;
-        }
-        
-        .bauhaus-mouth { overflow: visible; }
-        .stroke-path {
-            transition: d 0.5s ease, stroke 0.5s ease;
-        }
-        /* Smile */
-        .state-active .stroke-path { 
-            d: path("M 2 2 Q 20 25 38 2"); 
-            stroke: #1D1D1D;
-        }
-        /* Frown (Inverted) */
-        .state-dormant .stroke-path {
-            d: path("M 2 15 Q 20 0 38 15"); 
-            stroke: #E63946;
-        }
-
-        /* --- Structure Bar (Footer) --- */
-        .structure-bar {
-            height: 60px;
-            background: #1D1D1D;
-            display: flex;
-            align-items: center;
-            padding: 0 16px;
-            gap: 16px;
-            color: #F4F1EA;
-            border-top: 4px solid #1D1D1D;
-        }
-
-        .bar-label {
+        .battery-label {
             font-family: var(--font-mono);
             font-size: 9px;
             font-weight: 700;
-            letter-spacing: 1px;
-            writing-mode: vertical-rl;
-            transform: rotate(180deg);
-            opacity: 0.7;
+            color: #888;
+            letter-spacing: 0.5px;
         }
 
-        .bar-fill-container {
-            flex: 1;
-            height: 24px;
-            background: #333;
-            position: relative;
-            border: 0px;
+        .battery-bar-track {
+            width: 100%;
+            height: 12px;
+            background: #FFF;
+            border: 2px solid #1D1D1D;
+            border-radius: 6px; /* Slight roundness for standalone UI */
         }
 
-        .bar-fill {
+        .battery-bar-fill {
             height: 100%;
-            background: #F4A261; /* Amber */
+            background: #F4A261; /* Amber for Battery now as per prev instruction, or Teal? Previous code used Teal. I'll use Amber to match "Energy" traditionally */
+            background: #2A9D8F; /* Wait, in step 1091 I wrote teal for battery. Let's stick to Teal for 'System Active' and Battery, or Amber. User said 'match current colors'. Teal is System. Amber is Storage. Battery is usually Energy/Amber or Green/Teal. Let's use Teal to match the 'System Active' theme. */
+            border-radius: 4px;
             transition: width 0.5s ease;
         }
-        /* Hatch Pattern on Fill */
-        .bar-fill::after {
-            content: ''; position: absolute; top:0; bottom:0; left:0; right:0;
-            background-image: repeating-linear-gradient(
-                90deg, 
-                transparent, 
-                transparent 4px, 
-                rgba(0,0,0,0.2) 4px, 
-                rgba(0,0,0,0.2) 6px
-            );
-        }
 
-        .bar-value {
-            font-family: 'Helvetica Neue', sans-serif;
-            font-size: 18px;
-            font-weight: 900;
-            width: 40px;
+        .battery-value {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 800;
+            color: #1D1D1D;
             text-align: right;
         }
 
+        @keyframes breathe {
+            0%, 100% { border-radius: 45% 55% 40% 60% / 50% 45% 55% 50%; transform: translateY(0); }
+            50% { border-radius: 50% 50% 50% 50% / 50% 50% 50% 50%; transform: translateY(-3px); }
+        }
       `}</style>
     </div>
   );
