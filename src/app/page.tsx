@@ -53,6 +53,11 @@ export default function Home() {
 
     // Load state from local storage on mount
     useEffect(() => {
+        // Initialize AdManager
+        import("@/lib/ads/AdManager").then(({ AdManager }) => {
+            AdManager.getInstance().init();
+        });
+
         const savedState = localStorage.getItem("ton-miner-state-v3"); // New key for new version
         if (savedState) {
             try {
@@ -149,7 +154,7 @@ export default function Home() {
         showToast(`Extracted ${gameState.currentCoins.toFixed(2)} PTS`);
     };
 
-    const handleWakeUp = (method: "ad" | "coins") => {
+    const handleWakeUp = async (method: "ad" | "coins") => {
         if (method === "coins") {
             const cost = gameState.currentCoins / 3; // Pay 1/3 of uncollected coins
             if (gameState.currentCoins >= cost) {
@@ -168,17 +173,41 @@ export default function Home() {
                 showToast("Not enough coins!");
             }
         } else {
-            // Ad logic (free)
-            setGameState((prev) => {
-                const config = LEVEL_CONFIG[prev.level as keyof typeof LEVEL_CONFIG];
-                return {
-                    ...prev,
-                    isAwake: true,
-                    wakeTimeRemaining: config.wakeTime,
-                    lastUpdateTime: Date.now(),
-                };
-            });
-            showToast("System Recharged!");
+            // Ad logic
+            try {
+                const { AdManager } = await import("@/lib/ads/AdManager");
+                const watched = await AdManager.getInstance().showAd();
+
+                if (watched) {
+                    // Call API to verify and log
+                    const initData = (window as any).Telegram?.WebApp?.initData;
+                    if (initData) {
+                        await fetch('/api/ad-complete', {
+                            method: 'POST',
+                            body: JSON.stringify({
+                                initData,
+                                adProvider: 'adsgram'
+                            })
+                        });
+                    }
+
+                    setGameState((prev) => {
+                        const config = LEVEL_CONFIG[prev.level as keyof typeof LEVEL_CONFIG];
+                        return {
+                            ...prev,
+                            isAwake: true,
+                            wakeTimeRemaining: config.wakeTime,
+                            lastUpdateTime: Date.now(),
+                        };
+                    });
+                    showToast("System Recharged!");
+                } else {
+                    showToast("Ad not completed");
+                }
+            } catch (error) {
+                console.error("Ad failed", error);
+                showToast("Ad failed to load");
+            }
         }
     };
 
