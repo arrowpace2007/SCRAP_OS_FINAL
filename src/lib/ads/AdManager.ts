@@ -63,10 +63,9 @@ export class AdManager {
             if (window.Adsgram) {
                 addLog("AdManager: window.Adsgram found");
                 if (!this.adsgramController) {
-                    addLog("AdManager: Init Controller (Debug: True)");
+                    addLog("AdManager: Init Controller");
                     this.adsgramController = window.Adsgram.init({
                         blockId: this.blockId,
-                        debug: true,
                     });
                 }
 
