@@ -43,6 +43,9 @@ export default function AdminPage() {
 
             if (!res.ok) {
                 const data = await res.json();
+                if (data.yourId) {
+                    throw new Error(`${data.error} (Your ID: ${data.yourId})`);
+                }
                 throw new Error(data.error || "Failed to fetch");
             }
 
