@@ -10,10 +10,13 @@ export function AdScript() {
         return null;
     }
 
+    const scriptUrl = `https://adsgram.ai/js/adsgram.js?blockId=${blockId}`;
+    addLog(`AdScript: Loading from ${scriptUrl}`);
+
     return (
         <Script
             id="adsgram-script"
-            src={`https://adsgram.ai/js/adsgram.js?blockId=${blockId}`}
+            src={scriptUrl}
             strategy="afterInteractive"
             onLoad={() => {
                 addLog("AdScript: Loaded via next/script");
