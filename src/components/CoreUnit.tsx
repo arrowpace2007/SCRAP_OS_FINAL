@@ -23,9 +23,6 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
             <div className="lens-core"></div>
           </div>
 
-          {/* Bridge */}
-          <div className="bridge-connector"></div>
-
           {/* Right Eye - Optic Lens (Symmetric) */}
           <div className="optic-unit right">
             <div className={`lens-shutter ${!isAwake ? 'closed' : ''}`}></div>
@@ -33,9 +30,17 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
           </div>
         </div>
 
+        {/* Vertical Nose */}
+        <div className="nose-unit"></div>
+
         {/* Mouth Slot - Dynamic Emotion */}
-        <div className={`mouth-slot ${isAwake ? 'happy' : 'sad'}`}>
-          <div className="mouth-line"></div>
+        <div className="mouth-container">
+          <svg width="40" height="20" viewBox="0 0 40 20" className={`mouth-svg ${isAwake ? 'happy' : 'sad'}`}>
+            {/* Happy Path: Smile */}
+            <path d="M 5 5 Q 20 20 35 5" fill="none" stroke="#1D1D1D" strokeWidth="4" strokeLinecap="round" className="smile-path" />
+            {/* Sad Path: Frown */}
+            <path d="M 5 15 Q 20 0 35 15" fill="none" stroke="#1D1D1D" strokeWidth="4" strokeLinecap="round" className="frown-path" />
+          </svg>
         </div>
 
         {/* Status Light */}
@@ -105,16 +110,16 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
         .sensor-array {
           display: flex;
           align-items: center;
-          gap: 16px; /* Optimized spacing */
-          margin-bottom: 20px;
+          gap: 24px; /* Wider eye spacing for cuteness */
+          margin-bottom: 12px;
           z-index: 2;
         }
 
         .optic-unit {
-          width: 65px;
-          height: 65px;
+          width: 70px;
+          height: 70px;
           background: #F5F0E6;
-          border: 3px solid #1D1D1D;
+          border: 4px solid #1D1D1D;
           border-radius: 50%;
           display: flex;
           align-items: center;
@@ -140,11 +145,11 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
             position: absolute;
             top: 6px;
             right: 6px;
-            width: 6px;
-            height: 6px;
+            width: 8px;
+            height: 8px;
             background: white;
             border-radius: 50%;
-            opacity: 0.8;
+            opacity: 0.9;
         }
 
         .core-chassis.dormant .lens-core {
@@ -167,51 +172,39 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
             animation: none;
         }
 
-        .bridge-connector {
-           width: 14px;
-           height: 4px;
-           background: #1D1D1D;
-           border-radius: 2px;
-           opacity: 0.8;
+        .nose-unit {
+            width: 8px;
+            height: 14px;
+            background: #1D1D1D;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            opacity: 0.9;
         }
 
         /* Mouth Styles */
-        .mouth-slot {
-           width: 60px;
-           height: 24px;
-           display: flex;
-           justify-content: center;
-           align-items: center;
-           transition: all 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55); /* Expressive bounce */
+        .mouth-container {
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        .mouth-line {
-            width: 32px;
-            height: 4px;
-            background: #1D1D1D;
-            border-radius: 4px;
-            transition: all 0.4s ease;
+        .mouth-svg {
+            transition: all 0.3s ease;
+            overflow: visible;
         }
 
-        /* Happy State */
-        .mouth-slot.happy .mouth-line {
-            width: 36px;
-            height: 18px;
-            background: transparent;
-            border-bottom: 5px solid #1D1D1D;
-            border-radius: 50%;
-            margin-top: -8px;
+        .smile-path, .frown-path {
+            transition: opacity 0.3s ease, stroke-dashoffset 0.5s ease;
+            opacity: 0;
         }
 
-        /* Sad State */
-        .mouth-slot.sad .mouth-line {
-            width: 36px;
-            height: 18px;
-            background: transparent;
-            border-top: 5px solid #1D1D1D;
-            border-radius: 50%;
-            margin-top: 10px;
-            opacity: 0.8;
+        .mouth-svg.happy .smile-path {
+            opacity: 1;
+        }
+
+        .mouth-svg.sad .frown-path {
+            opacity: 1;
         }
 
         .status-indicator {
