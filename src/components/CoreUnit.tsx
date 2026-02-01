@@ -15,6 +15,15 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
     <div className="core-unit-container">
       {/* Main Chassis */}
       <div className={`core-chassis ${isAwake ? "active" : "dormant"}`}>
+        {/* Eyebrows (Expression) */}
+        <div className={`eyebrow left ${!isAwake ? 'sad' : 'happy'}`}></div>
+        <div className={`eyebrow right ${!isAwake ? 'sad' : 'happy'}`}></div>
+
+        {/* Stress Lines (Only when Sad) */}
+        <div className={`stress-mark ${!isAwake ? 'visible' : ''}`}>
+          <span></span><span></span><span></span>
+        </div>
+
         {/* Sensor Array (Face) - High Contrast */}
         <div className="sensor-array">
           {/* Cheeks (Blush) */}
@@ -43,11 +52,11 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
 
         {/* Mouth Slot - Dynamic Emotion */}
         <div className="mouth-container">
-          <svg width="48" height="24" viewBox="0 0 48 24" className={`mouth-svg ${isAwake ? 'happy' : 'sad'}`}>
-            {/* Happy Path: Smile */}
-            <path d="M 6 6 Q 24 24 42 6" fill="none" stroke="#2D2D2D" strokeWidth="5" strokeLinecap="round" className="smile-path" />
-            {/* Sad Path: Frown */}
-            <path d="M 6 18 Q 24 0 42 18" fill="none" stroke="#2D2D2D" strokeWidth="5" strokeLinecap="round" className="frown-path" />
+          <svg width="40" height="20" viewBox="0 0 40 20" className={`mouth-svg ${isAwake ? 'happy' : 'sad'}`}>
+            {/* Happy Path: Cute Smile */}
+            <path d="M 10 8 Q 20 18 30 8" fill="none" stroke="#2D2D2D" strokeWidth="4" strokeLinecap="round" className="smile-path" />
+            {/* Sad Path: Small Frown */}
+            <path d="M 12 14 Q 20 8 28 14" fill="none" stroke="#2D2D2D" strokeWidth="4" strokeLinecap="round" className="frown-path" />
           </svg>
         </div>
 
@@ -119,20 +128,62 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
           transform: translateY(4px) scale(0.98);
           animation: none;
         }
+        
+        /* Eyebrows */
+        .eyebrow {
+            position: absolute;
+            width: 32px;
+            height: 6px;
+            background: #2D2D2D;
+            border-radius: 6px;
+            top: 60px; /* Position above eyes */
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 5;
+        }
+        
+        .eyebrow.left { left: 55px; }
+        .eyebrow.right { right: 55px; }
+
+        .eyebrow.left.happy { transform: translateY(0) rotate(-10deg); }
+        .eyebrow.right.happy { transform: translateY(0) rotate(10deg); }
+
+        .eyebrow.left.sad { transform: translateY(10px) rotate(15deg); }
+        .eyebrow.right.sad { transform: translateY(10px) rotate(-15deg); }
+
+        /* Stress Lines (Anime Style) */
+        .stress-mark {
+            position: absolute;
+            top: 50px;
+            right: 40px;
+            display: flex;
+            gap: 4px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .stress-mark.visible { opacity: 1; }
+        .stress-mark span {
+            width: 4px;
+            height: 12px;
+            background: #555;
+            border-radius: 2px;
+            animation: pulse-stress 1s infinite alternate;
+        }
+        .stress-mark span:nth-child(2) { height: 18px; margin-top: -3px; }
 
         .sensor-array {
           display: flex;
           align-items: center;
           gap: 28px; 
-          margin-bottom: 16px;
+          margin-bottom: 24px; /* More space for nose */
           z-index: 2;
           position: relative;
+          margin-top: 20px; /* Make room for eyebrows */
         }
 
         /* Blush Cheeks */
         .cheek {
             position: absolute;
-            top: 45px; /* Below eyes */
+            top: 55px; /* Below eyes */
             width: 24px;
             height: 12px;
             background: #FFB7B2; /* Soft pink */
@@ -141,8 +192,8 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
             transition: opacity 0.5s ease;
             filter: blur(4px);
         }
-        .cheek.left { left: -10px; }
-        .cheek.right { right: -10px; }
+        .cheek.left { left: -12px; }
+        .cheek.right { right: -12px; }
         .cheek.active { opacity: 0.6; }
 
         .optic-unit {
@@ -172,7 +223,7 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
         /* Nice reflection glint */
         .lens-glint {
             position: absolute;
-            top: 6px;
+            top: 8px;
             right: 8px;
             width: 10px;
             height: 10px;
@@ -197,17 +248,18 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
         }
 
         .lens-shutter.closed {
-            height: 80%;
+            height: 60%; /* Less closed, more worried looking */
             animation: none;
         }
 
         .nose-unit {
             width: 8px;
-            height: 12px;
+            height: 8px; /* Button nose */
             background: #2D2D2D;
-            border-radius: 4px;
-            margin-bottom: 8px;
-            opacity: 0.2; /* Very subtle */
+            border-radius: 50%;
+            margin-bottom: 4px;
+            opacity: 0.8; 
+            margin-top: -10px;
         }
 
         /* Mouth Styles */
@@ -271,7 +323,7 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
            border-radius: 2px;
         }
         
-        .c-tl { top: 12px; left: 12px; border-right: none; border-bottom: none; border-top-left-radius: 8px; opacity: 0; /* Hide top left behind badge */ } 
+        .c-tl { top: 12px; left: 12px; border-right: none; border-bottom: none; border-top-left-radius: 8px; opacity: 0; } 
         .c-tr { top: 12px; right: 12px; border-left: none; border-bottom: none; border-top-right-radius: 8px; }
         .c-bl { bottom: 12px; left: 12px; border-right: none; border-top: none; border-bottom-left-radius: 8px; }
         .c-br { bottom: 12px; right: 12px; border-left: none; border-top: none; border-bottom-right-radius: 8px; }
@@ -346,6 +398,11 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
         @keyframes float {
            0%, 100% { transform: translateY(0px); }
            50% { transform: translateY(-6px); }
+        }
+        
+        @keyframes pulse-stress {
+           from { opacity: 0.5; height: 10px; }
+           to { opacity: 1; height: 14px; }
         }
       `}</style>
     </div>
