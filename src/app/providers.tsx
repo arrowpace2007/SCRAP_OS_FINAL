@@ -1,22 +1,36 @@
 "use client";
 
 import { TonConnectUIProvider } from "@tonconnect/ui-react";
-import { ReactNode } from "react";
+import { ReactNode, useEffect, useState } from "react";
 
 interface ProvidersProps {
     children: ReactNode;
 }
 
 export function Providers({ children }: ProvidersProps) {
-    // The manifest URL must be publicly accessible
-    // For local development, you can use a placeholder or hosted manifest
-    const manifestUrl = typeof window !== 'undefined'
-        ? `${window.location.origin}/tonconnect-manifest.json`
-        : 'https://ton-miner.app/tonconnect-manifest.json';
+    const [mounted, setMounted] = useState(false);
 
-    return (
-        <TonConnectUIProvider manifestUrl={manifestUrl}>
-            {children}
-        </TonConnectUIProvider>
-    );
+    useEffect(() => {
+        setMounted(true);
+    }, []);
+
+    // Don't wrap with TonConnect until client-side to avoid hydration issues
+    if (!mounted) {
+        return <>{children}</>;
+    }
+
+    // The manifest URL must be publicly accessible
+    const manifestUrl = `${window.location.origin}/tonconnect-manifest.json`;
+
+    try {
+        return (
+            <TonConnectUIProvider manifestUrl={manifestUrl}>
+                {children}
+            </TonConnectUIProvider>
+        );
+    } catch (error) {
+        console.error("TonConnect initialization error:", error);
+        return <>{children}</>;
+    }
 }
+
