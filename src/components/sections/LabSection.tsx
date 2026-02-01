@@ -145,7 +145,7 @@ export const LabSection: FC<LabSectionProps> = ({
                                 onClick={() => onWakeUp("coins")}
                             >
                                 <span className="action-label">PAY RECHARGE FEE</span>
-                                <span className="action-cost">{(gameState.currentCoins / 3).toFixed(2)} PTS</span>
+                                <span className="action-cost">{(gameState.level * 10).toFixed(0)} PTS</span>
                             </button>
                         </div>
                     </div>

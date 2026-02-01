@@ -8,10 +8,11 @@ import { BankSection } from "@/components/sections/BankSection";
 import { Toast } from "@/components/Toast";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { DebugConsole } from "@/components/DebugConsole";
+import { useRouter } from "next/navigation";
 
 // Game Configuration - Balanced Economy v3
 // Design: Slower progression, more ad recharges, higher upgrade costs
-const LEVEL_CONFIG: Record<number, { coinRate: number; capacity: number; wakeTime: number }> = {
+export const LEVEL_CONFIG: Record<number, { coinRate: number; capacity: number; wakeTime: number }> = {
     1: { coinRate: 0.005, capacity: 18, wakeTime: 20 * 60 },   // 20min battery → ~3 recharges to fill
     2: { coinRate: 0.006, capacity: 22, wakeTime: 25 * 60 },   // +20% rate, +4 cap
     3: { coinRate: 0.008, capacity: 28, wakeTime: 30 * 60 },   // +33% rate, +6 cap
@@ -19,17 +20,25 @@ const LEVEL_CONFIG: Record<number, { coinRate: number; capacity: number; wakeTim
     5: { coinRate: 0.020, capacity: 60, wakeTime: 50 * 60 },   // Max tier
 };
 
-const LEVEL_COSTS: Record<number, number> = {
-    1: 100,   // Cost to reach Level 2 (~6 fill cycles)
-    2: 350,   // ~16 fill cycles from L2
-    3: 1000,  // ~36 fill cycles from L3
-    4: 3000,  // ~75 fill cycles from L4
+// Base cost to reach the NEXT level for a single component
+// The total cost to advance User Level will be 3x this (since you need all 3 components)
+// We divide the previous monolithic cost by 3 to keep similar pacing
+export const COMPONENT_COSTS: Record<number, number> = {
+    1: 35,    // Cost to reach L2 component (~100/3)
+    2: 120,   // Cost to reach L3 component (~350/3)
+    3: 350,   // Cost to reach L4 component (~1000/3)
+    4: 1000,  // Cost to reach L5 component (~3000/3)
 };
 
 export interface GameState {
     totalCoins: number;
     currentCoins: number;
-    level: number;
+    level: number; // Derived: min(upgrades.battery, upgrades.speed, upgrades.storage)
+    upgrades: {
+        battery: number;
+        speed: number;
+        storage: number;
+    };
     wakeTimeRemaining: number;
     isAwake: boolean;
     lastUpdateTime: number;
@@ -40,15 +49,16 @@ const INITIAL_STATE: GameState = {
     totalCoins: 0,
     currentCoins: 0, // Starts empty
     level: 1,
+    upgrades: {
+        battery: 1,
+        speed: 1,
+        storage: 1,
+    },
     wakeTimeRemaining: 30 * 60, // 30 minutes
     isAwake: true,
     lastUpdateTime: Date.now(),
     spinWheelLastUsed: 0,
 };
-
-import { useRouter } from "next/navigation";
-
-// ... imports
 
 export default function Home() {
     const router = useRouter();
@@ -70,7 +80,6 @@ export default function Home() {
         setActiveTab(tab);
     };
 
-    // ... useEffects
     const [toastMessage, setToastMessage] = useState<string | null>(null);
     const [isLoaded, setIsLoaded] = useState(false);
 
@@ -81,20 +90,32 @@ export default function Home() {
             AdManager.getInstance().init();
         });
 
-        const savedState = localStorage.getItem("ton-miner-state-v3"); // New key for new version
+        const savedState = localStorage.getItem("ton-miner-state-v4"); // New key for new version
         if (savedState) {
             try {
                 const parsed = JSON.parse(savedState);
-                // Calculate offline progress
+
+                // Migrate old state if needed (missing upgrades object)
+                if (!parsed.upgrades) {
+                    parsed.upgrades = {
+                        battery: parsed.level || 1,
+                        speed: parsed.level || 1,
+                        storage: parsed.level || 1
+                    };
+                }
+
                 const now = Date.now();
                 const deltaSeconds = (now - parsed.lastUpdateTime) / 1000;
-                const config = LEVEL_CONFIG[parsed.level as keyof typeof LEVEL_CONFIG];
+
+                // Use specific levels for config
+                const speedConfig = LEVEL_CONFIG[parsed.upgrades.speed] || LEVEL_CONFIG[1];
+                const storageConfig = LEVEL_CONFIG[parsed.upgrades.storage] || LEVEL_CONFIG[1];
 
                 let newState = { ...parsed, lastUpdateTime: now };
 
                 // Sanity check: Clamp coins to capacity (fixes overflow from stale saves)
-                if (newState.currentCoins > config.capacity) {
-                    newState.currentCoins = config.capacity;
+                if (newState.currentCoins > storageConfig.capacity) {
+                    newState.currentCoins = storageConfig.capacity;
                 }
 
                 if (parsed.isAwake && parsed.wakeTimeRemaining > 0) {
@@ -107,9 +128,9 @@ export default function Home() {
                     }
 
                     // Generate coins for the time it was awake
-                    if (newState.currentCoins < config.capacity) {
-                        const coinsToAdd = config.coinRate * timeToSleep;
-                        newState.currentCoins = Math.min(config.capacity, newState.currentCoins + coinsToAdd);
+                    if (newState.currentCoins < storageConfig.capacity) {
+                        const coinsToAdd = speedConfig.coinRate * timeToSleep;
+                        newState.currentCoins = Math.min(storageConfig.capacity, newState.currentCoins + coinsToAdd);
                     }
                 }
 
@@ -128,7 +149,7 @@ export default function Home() {
     // Save state loop
     useEffect(() => {
         if (!isLoaded) return;
-        localStorage.setItem("ton-miner-state-v3", JSON.stringify(gameState));
+        localStorage.setItem("ton-miner-state-v4", JSON.stringify(gameState));
     }, [gameState, isLoaded]);
 
     // Game Tick
@@ -138,17 +159,20 @@ export default function Home() {
             setGameState((prev) => {
                 const now = Date.now();
                 const deltaSeconds = (now - prev.lastUpdateTime) / 1000;
-                const config = LEVEL_CONFIG[prev.level as keyof typeof LEVEL_CONFIG];
+
+                // Fetch independent configs
+                const speedConfig = LEVEL_CONFIG[prev.upgrades.speed] || LEVEL_CONFIG[1];
+                const storageConfig = LEVEL_CONFIG[prev.upgrades.storage] || LEVEL_CONFIG[1];
 
                 let newState = { ...prev, lastUpdateTime: now };
 
                 if (prev.isAwake && prev.wakeTimeRemaining > 0) {
                     newState.wakeTimeRemaining = Math.max(0, prev.wakeTimeRemaining - deltaSeconds);
 
-                    // Generate coins
-                    if (prev.currentCoins < config.capacity) {
-                        const coinsToAdd = config.coinRate * deltaSeconds;
-                        newState.currentCoins = Math.min(config.capacity, prev.currentCoins + coinsToAdd);
+                    // Generate coins using Speed Config
+                    if (prev.currentCoins < storageConfig.capacity) {
+                        const coinsToAdd = speedConfig.coinRate * deltaSeconds;
+                        newState.currentCoins = Math.min(storageConfig.capacity, prev.currentCoins + coinsToAdd);
                     }
 
                     if (newState.wakeTimeRemaining <= 0) {
@@ -211,32 +235,36 @@ export default function Home() {
 
     const handleWakeUp = async (method: "ad" | "coins") => {
         if (method === "coins") {
-            const cost = gameState.currentCoins / 3;
-            if (gameState.currentCoins >= cost) {
+            // Updated Cost Logic: 10 PTS * User Level
+            const rechargeCost = 10 * gameState.level;
+
+            if (gameState.totalCoins >= rechargeCost) { // Check Total Balance, not storage
                 setGameState((prev) => {
-                    const config = LEVEL_CONFIG[prev.level as keyof typeof LEVEL_CONFIG];
+                    const batteryLevel = prev.upgrades.battery;
+                    const batteryConfig = LEVEL_CONFIG[batteryLevel];
                     return {
                         ...prev,
-                        currentCoins: prev.currentCoins - cost,
+                        totalCoins: prev.totalCoins - rechargeCost, // Deduct from wallet
                         isAwake: true,
-                        wakeTimeRemaining: config.wakeTime,
+                        wakeTimeRemaining: batteryConfig.wakeTime,
                         lastUpdateTime: Date.now(),
                     };
                 });
-                showToast(`Recharged for ${cost.toFixed(2)} PTS`);
+                showToast(`Recharged for ${rechargeCost} PTS`);
             } else {
-                showToast("Not enough coins!");
+                showToast("Not enough PTS!");
             }
         } else {
-            // Ad Check
+            // Ad Check update
             const authorized = await playAdAndProceed();
             if (authorized) {
                 setGameState((prev) => {
-                    const config = LEVEL_CONFIG[prev.level as keyof typeof LEVEL_CONFIG];
+                    const batteryLevel = prev.upgrades.battery;
+                    const batteryConfig = LEVEL_CONFIG[batteryLevel];
                     return {
                         ...prev,
                         isAwake: true,
-                        wakeTimeRemaining: config.wakeTime,
+                        wakeTimeRemaining: batteryConfig.wakeTime,
                         lastUpdateTime: Date.now(),
                     };
                 });
@@ -245,19 +273,41 @@ export default function Home() {
         }
     };
 
-    const handleUpgrade = () => {
-        const nextLevelCost = LEVEL_COSTS[gameState.level];
-        if (!nextLevelCost || gameState.totalCoins < nextLevelCost) {
+    const handleUpgradeComponent = (component: 'battery' | 'speed' | 'storage') => {
+        const currentLevel = gameState.upgrades[component];
+        const nextCost = COMPONENT_COSTS[currentLevel];
+
+        if (!nextCost) {
+            showToast("Max Level Reached");
+            return;
+        }
+
+        if (gameState.totalCoins < nextCost) {
             showToast("Insufficient Liquidity");
             return;
         }
 
-        setGameState((prev) => ({
-            ...prev,
-            totalCoins: prev.totalCoins - nextLevelCost,
-            level: prev.level + 1,
-        }));
-        showToast(`Upgraded to Level ${gameState.level + 1}`);
+        setGameState((prev) => {
+            const newUpgrades = {
+                ...prev.upgrades,
+                [component]: prev.upgrades[component] + 1
+            };
+
+            // Calculate new Main Level (min of all 3)
+            const newMainLevel = Math.min(
+                newUpgrades.battery,
+                newUpgrades.speed,
+                newUpgrades.storage
+            );
+
+            return {
+                ...prev,
+                totalCoins: prev.totalCoins - nextCost,
+                upgrades: newUpgrades,
+                level: newMainLevel
+            };
+        });
+        showToast(`Upgraded ${component.toUpperCase()}`);
     };
 
     const handleSpin = (reward: { type: "coins" | "wakeup"; amount?: number }) => {
@@ -268,7 +318,8 @@ export default function Home() {
                 newState.totalCoins += reward.amount;
                 showToast(`Probability Result: ${reward.amount} PTS`);
             } else if (reward.type === "wakeup") {
-                const config = LEVEL_CONFIG[prev.level as keyof typeof LEVEL_CONFIG];
+                const batteryLevel = prev.upgrades.battery;
+                const config = LEVEL_CONFIG[batteryLevel];
                 newState.wakeTimeRemaining = config.wakeTime;
                 newState.isAwake = true;
                 showToast("System Reset Won!");
@@ -294,6 +345,7 @@ export default function Home() {
 
             const res = await fetch("/api/withdrawals/create", {
                 method: "POST",
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     initData: initData || "dev_mock_data",
                     address,
@@ -316,8 +368,12 @@ export default function Home() {
 
     if (!isLoaded) return <LoadingScreen />;
 
-    const levelConfig = LEVEL_CONFIG[gameState.level as keyof typeof LEVEL_CONFIG];
-    const nextLevelCost = LEVEL_COSTS[gameState.level] || null;
+    // Construct composite config for display
+    const compositeConfig = {
+        coinRate: LEVEL_CONFIG[gameState.upgrades.speed].coinRate,
+        capacity: LEVEL_CONFIG[gameState.upgrades.storage].capacity,
+        wakeTime: LEVEL_CONFIG[gameState.upgrades.battery].wakeTime
+    };
 
     return (
         <main className="app-container">
@@ -325,7 +381,7 @@ export default function Home() {
                 {activeTab === "lab" && (
                     <LabSection
                         gameState={gameState}
-                        levelConfig={levelConfig}
+                        levelConfig={compositeConfig}
                         onCollect={handleCollect}
                         onWakeUp={handleWakeUp}
                         onSpin={handleSpin}
@@ -335,10 +391,7 @@ export default function Home() {
                 {activeTab === "boost" && (
                     <BoostSection
                         gameState={gameState}
-                        levelConfig={levelConfig}
-                        nextLevelConfig={LEVEL_CONFIG[gameState.level + 1] || null}
-                        nextLevelCost={nextLevelCost}
-                        onUpgrade={handleUpgrade}
+                        onUpgrade={handleUpgradeComponent}
                     />
                 )}
                 {activeTab === "bank" && (
