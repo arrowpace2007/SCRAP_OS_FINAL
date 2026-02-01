@@ -3,6 +3,7 @@
 import { FC, useState } from "react";
 import { GameState } from "@/app/page";
 import { useTonConnectUI, useTonWallet } from "@tonconnect/ui-react";
+import { Address } from "@ton/core";
 
 interface BankSectionProps {
     gameState: GameState;
@@ -33,12 +34,21 @@ const shortenAddress = (address: string) => {
 
 export const BankSection: FC<BankSectionProps> = ({ gameState, tonPrice, onWithdraw }) => {
     // Real TON Connect hooks
+
+
+    // ... existing imports
+
+    // Real TON Connect hooks
     const [tonConnectUI] = useTonConnectUI();
     const wallet = useTonWallet();
     const [isWithdrawing, setIsWithdrawing] = useState(false);
 
     const isConnected = !!wallet;
-    const walletAddress = wallet?.account?.address || "";
+    // Formatting address
+    const rawAddress = wallet?.account?.address || "";
+    const walletAddress = rawAddress
+        ? Address.parse(rawAddress).toString({ urlSafe: true, bounceable: false })
+        : "";
 
     const handleConnect = async () => {
         if (isConnected) {
