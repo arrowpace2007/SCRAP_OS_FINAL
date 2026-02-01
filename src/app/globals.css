@@ -1,0 +1,293 @@
+/* TON Miner - Industrial Sci-Fi Bauhaus Design System */
+
+/* ===== CSS Variables ===== */
+:root {
+  /* Industrial Palette */
+  --color-red: #E63946;
+  /* Signal Red */
+  --color-black: #1D1D1D;
+  /* Industrial Black */
+  --color-off-white: #F5F0E6;
+  /* Grid Background */
+  --color-yellow: #F4A261;
+  /* Warning Yellow */
+  --color-gray: #8B8B8B;
+  --color-dark-gray: #2D2D2D;
+
+  /* Semantic Colors */
+  --color-primary: var(--color-red);
+  --color-secondary: var(--color-yellow);
+  --color-background: var(--color-off-white);
+  --color-surface: #FFFFFF;
+  --color-text: var(--color-black);
+
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  /* Borders */
+  --border-thick: 3px solid var(--color-black);
+  --border-thin: 1px solid var(--color-black);
+
+  /* Typography */
+  --font-header: 'Orbitron', sans-serif;
+  --font-tech: 'Rajdhani', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-body: 'Inter', sans-serif;
+}
+
+/* ===== Reset & Base ===== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--color-background);
+  color: var(--color-text);
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  line-height: 1.5;
+
+  /* Global Grid Background */
+  background-image:
+    linear-gradient(rgba(29, 29, 29, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(29, 29, 29, 0.05) 1px, transparent 1px);
+  background-size: 20px 20px;
+
+  /* Hide scrollbar for native app feel */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+body::-webkit-scrollbar {
+  display: none;
+}
+
+/* ===== Typography ===== */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-header);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.text-tech {
+  font-family: var(--font-tech);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.text-mono {
+  font-family: var(--font-mono);
+}
+
+/* ===== Layout ===== */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  max-width: 430px;
+  /* Max mobile width */
+  margin: 0 auto;
+  /* Center on larger screens */
+  background: var(--color-background);
+  border-left: 1px solid rgba(0, 0, 0, 0.1);
+  border-right: 1px solid rgba(0, 0, 0, 0.1);
+  position: relative;
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-md);
+  padding-bottom: 90px;
+  width: 100%;
+}
+
+/* ===== Components: Panels ===== */
+.panel {
+  background: var(--color-surface);
+  border: var(--border-thick);
+  padding: var(--space-md);
+  /* Reduced padding for mobile */
+  position: relative;
+  box-shadow: 4px 4px 0px var(--color-black);
+  margin-bottom: var(--space-md);
+}
+
+/* SVG Icon Utility */
+svg {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+
+.panel-dark {
+  background: var(--color-black);
+  color: var(--color-surface);
+  border: var(--border-thick);
+}
+
+.panel-header {
+  font-family: var(--font-tech);
+  font-size: 0.75rem;
+  letter-spacing: 2px;
+  margin-bottom: var(--space-md);
+  opacity: 0.8;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ===== Navigation ===== */
+.bottom-nav {
+  position: fixed;
+  bottom: var(--space-md);
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  max-width: 398px;
+  /* 430px - 32px padding */
+  background: var(--color-surface);
+  border: var(--border-thick);
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-sm);
+  z-index: 100;
+  box-shadow: 4px 4px 0px var(--color-black);
+}
+
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: var(--font-header);
+  font-weight: 900;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  color: var(--color-gray);
+  font-style: italic;
+}
+
+.nav-item.active {
+  background: var(--color-black);
+  color: var(--color-surface);
+  transform: skew(-10deg);
+}
+
+.nav-item:hover:not(.active) {
+  color: var(--color-black);
+}
+
+/* ===== Buttons ===== */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+  border: var(--border-thick);
+  font-family: var(--font-header);
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: 1rem;
+  cursor: pointer;
+  background: var(--color-surface);
+  color: var(--color-black);
+  transition: all 0.2s;
+  box-shadow: 2px 2px 0px var(--color-black);
+}
+
+.btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.btn-primary {
+  background: var(--color-red);
+  color: white;
+  border-color: var(--color-black);
+}
+
+.btn-full {
+  width: 100%;
+}
+
+.btn-sm {
+  padding: var(--space-sm) var(--space-md);
+  font-size: 0.875rem;
+}
+
+/* ===== Utilities ===== */
+.flex {
+  display: flex;
+}
+
+.flex-col {
+  flex-direction: column;
+}
+
+.items-center {
+  align-items: center;
+}
+
+.justify-between {
+  justify-content: space-between;
+}
+
+.w-full {
+  width: 100%;
+}
+
+.text-red {
+  color: var(--color-red);
+}
+
+.text-yellow {
+  color: var(--color-yellow);
+}
+
+/* ===== Animations ===== */
+@keyframes pulse-red {
+
+  0%,
+  100% {
+    box-shadow: 0 0 10px rgba(230, 57, 70, 0);
+  }
+
+  50% {
+    box-shadow: 0 0 20px rgba(230, 57, 70, 0.5);
+  }
+}
+
+.animate-pulse {
+  animation: pulse-red 2s infinite;
+}
