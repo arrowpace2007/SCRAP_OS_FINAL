@@ -11,6 +11,26 @@ export function AdScript() {
     }
 
     const scriptUrl = `https://adsgram.ai/js/adsgram.js?blockId=${blockId}`;
+
+    // Diagnostic fetch
+    if (typeof window !== 'undefined') {
+        const checkConnectivity = async () => {
+            try {
+                addLog(`AdScript: Diagnostic Fetch -> ${scriptUrl}`);
+                const res = await fetch(scriptUrl, { method: 'HEAD' });
+                addLog(`AdScript: Fetch Status: ${res.status}`);
+            } catch (e: any) {
+                addLog(`AdScript: Fetch FAILED: ${e.message || e}`);
+                addLog("HINT: AdBlocker or CSP issue.");
+            }
+        };
+        // Run once
+        if (!(window as any)._ad_diag_run) {
+            (window as any)._ad_diag_run = true;
+            checkConnectivity();
+        }
+    }
+
     addLog(`AdScript: Loading from ${scriptUrl}`);
 
     return (
