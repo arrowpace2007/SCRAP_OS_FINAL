@@ -16,6 +16,7 @@ export class AdManager {
     private static instance: AdManager;
     private blockId: string;
     private adsgramController: any = null;
+    private isScriptLoaded: boolean = false;
 
     private constructor() {
         this.blockId = process.env.NEXT_PUBLIC_ADSGRAM_BLOCK_ID || "";
@@ -34,7 +35,10 @@ export class AdManager {
      */
     public async init(): Promise<void> {
         if (!this.blockId) {
-            console.warn("Adsgram Block ID not found");
+            console.error("Adsgram Block ID not found. Ads will not work.");
+            if (process.env.NODE_ENV === "development") {
+                alert("DEV WARNING: NEXT_PUBLIC_ADSGRAM_BLOCK_ID is missing!");
+            }
             return;
         }
 
@@ -44,7 +48,16 @@ export class AdManager {
             script.id = "adsgram-script";
             script.src = `https://adsgram.ai/js/adsgram.js?blockId=${this.blockId}`;
             script.async = true;
+            script.onload = () => {
+                console.log("Adsgram script loaded successfully");
+                this.isScriptLoaded = true;
+            };
+            script.onerror = (e) => {
+                console.error("Failed to load Adsgram script", e);
+            };
             document.body.appendChild(script);
+        } else {
+            this.isScriptLoaded = true;
         }
     }
 
@@ -54,7 +67,17 @@ export class AdManager {
      */
     public async showAd(): Promise<boolean> {
         try {
+            if (!this.blockId) {
+                console.warn("No Block ID provided for ads.");
+                return false;
+            }
+
             // 1. Try Adsgram (Primary)
+            // Wait a moment if script check fails slightly (race condition)
+            if (!window.Adsgram && !this.isScriptLoaded) {
+                console.warn("Adsgram script not loaded yet.");
+            }
+
             if (window.Adsgram) {
                 if (!this.adsgramController) {
                     this.adsgramController = window.Adsgram.init({
@@ -66,11 +89,10 @@ export class AdManager {
                 await this.adsgramController.show();
                 return true;
             } else {
-                console.warn("Adsgram not verified loaded, waiting...");
-                // Simple retry or fallback
+                console.warn("Adsgram object not found in window. Fallback needed.");
             }
         } catch (error) {
-            console.error("Adsgram error:", error);
+            console.error("Adsgram error/skip:", error);
             // Fallback to Monetag would go here
             return this.showMonetagFallback();
         }
