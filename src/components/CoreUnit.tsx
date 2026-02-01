@@ -17,16 +17,24 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
       <div className={`core-chassis ${isAwake ? "active" : "dormant"}`}>
         {/* Sensor Array (Face) - High Contrast */}
         <div className="sensor-array">
+          {/* Cheeks (Blush) */}
+          <div className={`cheek left ${isAwake ? 'active' : ''}`}></div>
+          <div className={`cheek right ${isAwake ? 'active' : ''}`}></div>
+
           {/* Left Eye - Optic Lens */}
           <div className="optic-unit left">
             <div className={`lens-shutter ${!isAwake ? 'closed' : ''}`}></div>
-            <div className="lens-core"></div>
+            <div className="lens-core">
+              <div className="lens-glint"></div>
+            </div>
           </div>
 
           {/* Right Eye - Optic Lens (Symmetric) */}
           <div className="optic-unit right">
             <div className={`lens-shutter ${!isAwake ? 'closed' : ''}`}></div>
-            <div className="lens-core"></div>
+            <div className="lens-core">
+              <div className="lens-glint"></div>
+            </div>
           </div>
         </div>
 
@@ -35,11 +43,11 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
 
         {/* Mouth Slot - Dynamic Emotion */}
         <div className="mouth-container">
-          <svg width="40" height="20" viewBox="0 0 40 20" className={`mouth-svg ${isAwake ? 'happy' : 'sad'}`}>
+          <svg width="48" height="24" viewBox="0 0 48 24" className={`mouth-svg ${isAwake ? 'happy' : 'sad'}`}>
             {/* Happy Path: Smile */}
-            <path d="M 5 5 Q 20 20 35 5" fill="none" stroke="#1D1D1D" strokeWidth="4" strokeLinecap="round" className="smile-path" />
+            <path d="M 6 6 Q 24 24 42 6" fill="none" stroke="#2D2D2D" strokeWidth="5" strokeLinecap="round" className="smile-path" />
             {/* Sad Path: Frown */}
-            <path d="M 5 15 Q 20 0 35 15" fill="none" stroke="#1D1D1D" strokeWidth="4" strokeLinecap="round" className="frown-path" />
+            <path d="M 6 18 Q 24 0 42 18" fill="none" stroke="#2D2D2D" strokeWidth="5" strokeLinecap="round" className="frown-path" />
           </svg>
         </div>
 
@@ -82,78 +90,99 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
           margin: 0 auto;
           display: flex;
           flex-direction: column;
-          gap: 16px;
+          gap: 20px;
         }
 
         .core-chassis {
           position: relative;
           aspect-ratio: 1;
-          background: #F5F0E6; /* Off-white */
+          background: linear-gradient(135deg, #F9F7F2 0%, #F0EAE0 100%);
           border: 4px solid #1D1D1D;
+          border-radius: 40px; /* Squircle */
           display: flex;
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          box-shadow: 8px 8px 0px #1D1D1D;
+          box-shadow: 
+            8px 8px 0px #1D1D1D,
+            inset 0 0 40px rgba(0,0,0,0.03);
           transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
           overflow: hidden;
-          padding-top: 10px; /* Slight offset for face balance */
+          padding-top: 12px;
+          animation: float 6s ease-in-out infinite;
         }
 
         .core-chassis.dormant {
-          background: #C4BDB0; /* Darker grey-beige */
-          filter: grayscale(100%) brightness(0.9);
+          background: #C4BDB0; 
+          filter: grayscale(100%) brightness(0.95);
           box-shadow: 4px 4px 0px #555;
-          transform: translateY(2px);
+          transform: translateY(4px) scale(0.98);
+          animation: none;
         }
 
         .sensor-array {
           display: flex;
           align-items: center;
-          gap: 24px; /* Wider eye spacing for cuteness */
-          margin-bottom: 12px;
+          gap: 28px; 
+          margin-bottom: 16px;
           z-index: 2;
+          position: relative;
         }
 
+        /* Blush Cheeks */
+        .cheek {
+            position: absolute;
+            top: 45px; /* Below eyes */
+            width: 24px;
+            height: 12px;
+            background: #FFB7B2; /* Soft pink */
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            filter: blur(4px);
+        }
+        .cheek.left { left: -10px; }
+        .cheek.right { right: -10px; }
+        .cheek.active { opacity: 0.6; }
+
         .optic-unit {
-          width: 70px;
-          height: 70px;
-          background: #F5F0E6;
-          border: 4px solid #1D1D1D;
+          width: 80px;
+          height: 80px;
+          background: #FFF;
+          border: 5px solid #1D1D1D;
           border-radius: 50%;
           display: flex;
           align-items: center;
           justify-content: center;
           position: relative;
           overflow: hidden;
-          box-shadow: inset 3px 3px 6px rgba(0,0,0,0.05); /* Subtle depth */
+          box-shadow: inset 4px 4px 10px rgba(0,0,0,0.1);
         }
         
         .lens-core {
-           width: 28px;
-           height: 28px;
+           width: 36px;
+           height: 36px;
            background: #1D1D1D;
            border-radius: 50%;
-           animation: scan 4s infinite ease-in-out;
-           transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); /* Bouncy transition */
+           animation: scan 5s infinite ease-in-out;
+           transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
            position: relative;
         }
-        
-        /* Glint on the eye */
-        .lens-core::after {
-            content: '';
+
+        /* Nice reflection glint */
+        .lens-glint {
             position: absolute;
             top: 6px;
-            right: 6px;
-            width: 8px;
-            height: 8px;
+            right: 8px;
+            width: 10px;
+            height: 10px;
             background: white;
             border-radius: 50%;
-            opacity: 0.9;
+            opacity: 1;
         }
 
         .core-chassis.dormant .lens-core {
-            transform: scale(0.6);
+            transform: scale(0.7);
             animation: none;
             background: #555;
         }
@@ -162,70 +191,66 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
            position: absolute;
            top: 0; left: 0; right: 0; height: 0%;
            background: #1D1D1D;
-           animation: blink 6s infinite;
+           animation: blink 4s infinite;
            z-index: 2;
            transition: height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .lens-shutter.closed {
-            height: 75%; /* Sleepy/Sad eyes */
+            height: 80%;
             animation: none;
         }
 
         .nose-unit {
             width: 8px;
-            height: 14px;
-            background: #1D1D1D;
-            border-radius: 6px;
-            margin-bottom: 12px;
-            opacity: 0.9;
+            height: 12px;
+            background: #2D2D2D;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            opacity: 0.2; /* Very subtle */
         }
 
         /* Mouth Styles */
         .mouth-container {
-            height: 24px;
+            height: 28px;
             display: flex;
             align-items: center;
             justify-content: center;
+            transform: translateY(-2px);
         }
 
         .mouth-svg {
-            transition: all 0.3s ease;
             overflow: visible;
         }
 
         .smile-path, .frown-path {
-            transition: opacity 0.3s ease, stroke-dashoffset 0.5s ease;
+            transition: opacity 0.4s ease, stroke-dashoffset 0.6s ease;
             opacity: 0;
         }
 
-        .mouth-svg.happy .smile-path {
-            opacity: 1;
-        }
-
-        .mouth-svg.sad .frown-path {
-            opacity: 1;
-        }
+        .mouth-svg.happy .smile-path { opacity: 1; }
+        .mouth-svg.sad .frown-path { opacity: 1; }
 
         .status-indicator {
            position: absolute;
-           top: 10px;
-           left: 10px;
+           top: 14px;
+           left: 14px;
            display: flex;
            align-items: center;
            gap: 6px;
-           background: #1D1D1D;
-           padding: 4px 8px;
-           border-radius: 4px;
+           background: rgba(29, 29, 29, 0.9);
+           padding: 6px 10px;
+           border-radius: 20px;
            z-index: 10;
+           backdrop-filter: blur(4px);
         }
 
         .status-text {
            font-family: var(--font-mono);
-           font-size: 9px;
+           font-size: 8px;
            color: #fff;
            letter-spacing: 1px;
-           font-weight: 700;
+           font-weight: 800;
         }
 
         .status-led {
@@ -234,27 +259,29 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
            border-radius: 50%;
         }
 
-        .led-green { background: #00FF00; box-shadow: 0 0 6px #00FF00; }
-        .led-red { background: #FF3333; opacity: 0.5; }
+        .led-green { background: #00FF00; box-shadow: 0 0 8px #00FF00; }
+        .led-red { background: #FF3333; opacity: 0.8; }
 
         .corner {
            position: absolute;
-           width: 10px;
-           height: 10px;
-           border: 2px solid #E63946;
-           opacity: 0.8;
+           width: 12px;
+           height: 12px;
+           border: 3px solid #E63946;
+           opacity: 0.4;
+           border-radius: 2px;
         }
         
-        .c-tl { top: 6px; left: 6px; border-right: none; border-bottom: none; }
-        .c-tr { top: 6px; right: 6px; border-left: none; border-bottom: none; }
-        .c-bl { bottom: 6px; left: 6px; border-right: none; border-top: none; }
-        .c-br { bottom: 6px; right: 6px; border-left: none; border-top: none; }
+        .c-tl { top: 12px; left: 12px; border-right: none; border-bottom: none; border-top-left-radius: 8px; opacity: 0; /* Hide top left behind badge */ } 
+        .c-tr { top: 12px; right: 12px; border-left: none; border-bottom: none; border-top-right-radius: 8px; }
+        .c-bl { bottom: 12px; left: 12px; border-right: none; border-top: none; border-bottom-left-radius: 8px; }
+        .c-br { bottom: 12px; right: 12px; border-left: none; border-top: none; border-bottom-right-radius: 8px; }
 
         .volume-indicator {
-           border: 2px solid #1D1D1D;
-           padding: 6px;
+           border: 3px solid #1D1D1D;
+           padding: 8px 12px;
            background: #fff;
-           box-shadow: 3px 3px 0px rgba(0,0,0,0.1);
+           border-radius: 12px;
+           box-shadow: 4px 4px 0px rgba(0,0,0,0.1);
         }
 
         .volume-header {
@@ -263,24 +290,27 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
            margin-bottom: 6px;
            font-family: var(--font-tech);
            font-size: 10px;
-           color: #666;
+           color: #888;
            letter-spacing: 1px;
            font-weight: 700;
+           text-transform: uppercase;
         }
 
-        .v-val { font-weight: 700; color: #1D1D1D; }
+        .v-val { font-weight: 900; color: #1D1D1D; }
 
         .volume-track {
-           height: 16px;
-           background: #eee;
+           height: 18px;
+           background: #EAEAEA;
            border: 2px solid #1D1D1D;
+           border-radius: 8px;
            position: relative;
+           overflow: hidden;
         }
 
         .volume-fill {
            height: 100%;
            background: #E63946;
-           transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+           transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
            /* Striped pattern */
            background-image: linear-gradient(
              45deg,
@@ -293,12 +323,13 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
              transparent
            );
            background-size: 12px 12px;
+           border-radius: 4px;
         }
 
         .track-marker {
            position: absolute;
            top: 0; bottom: 0; width: 1px;
-           background: rgba(29, 29, 29, 0.2);
+           background: rgba(29, 29, 29, 0.1);
            z-index: 2;
         }
 
@@ -309,7 +340,12 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
 
         @keyframes scan {
            0%, 100% { transform: scale(1); }
-          50% { transform: scale(0.9); }
+           50% { transform: scale(0.95); }
+        }
+        
+        @keyframes float {
+           0%, 100% { transform: translateY(0px); }
+           50% { transform: translateY(-6px); }
         }
       `}</style>
     </div>
