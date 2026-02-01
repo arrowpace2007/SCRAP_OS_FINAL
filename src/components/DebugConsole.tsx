@@ -7,17 +7,30 @@ const originalLog = console.log;
 const originalError = console.error;
 const originalWarn = console.warn;
 
-export const logs: string[] = [];
-let listeners: (() => void)[] = [];
+declare global {
+    interface Window {
+        __DEBUG_LOGS__: string[];
+        __DEBUG_LISTENERS__: (() => void)[];
+    }
+}
+
+if (typeof window !== 'undefined') {
+    window.__DEBUG_LOGS__ = window.__DEBUG_LOGS__ || [];
+    window.__DEBUG_LISTENERS__ = window.__DEBUG_LISTENERS__ || [];
+}
 
 function notify() {
-    listeners.forEach(l => l());
+    if (typeof window !== 'undefined') {
+        window.__DEBUG_LISTENERS__.forEach(l => l());
+    }
 }
 
 export function addLog(msg: string) {
-    logs.push(`[${new Date().toLocaleTimeString()}] ${msg}`);
-    if (logs.length > 50) logs.shift();
-    notify();
+    if (typeof window !== 'undefined') {
+        window.__DEBUG_LOGS__.push(`[${new Date().toLocaleTimeString()}] ${msg}`);
+        if (window.__DEBUG_LOGS__.length > 50) window.__DEBUG_LOGS__.shift();
+        notify();
+    }
 }
 
 // Override console methods to capture logs
@@ -42,10 +55,21 @@ export const DebugConsole = () => {
     const [localLogs, setLocalLogs] = useState<string[]>([]);
 
     useEffect(() => {
-        const update = () => setLocalLogs([...logs]);
-        listeners.push(update);
+        const update = () => {
+            if (typeof window !== 'undefined') {
+                setLocalLogs([...window.__DEBUG_LOGS__]);
+            }
+        };
+
+        if (typeof window !== 'undefined') {
+            window.__DEBUG_LISTENERS__.push(update);
+            update(); // Initial sync
+        }
+
         return () => {
-            listeners = listeners.filter(l => l !== update);
+            if (typeof window !== 'undefined') {
+                window.__DEBUG_LISTENERS__ = window.__DEBUG_LISTENERS__.filter(l => l !== update);
+            }
         };
     }, []);
 
