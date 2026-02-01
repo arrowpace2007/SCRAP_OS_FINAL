@@ -13,7 +13,7 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
 
   return (
     <div className="core-unit-container">
-      {/* Bauhaus Body - Geometric & Sharp */}
+      {/* Bauhaus Body - Refined & Animated */}
       <div className={`core-chassis ${isAwake ? "active" : "dormant"}`}>
 
         {/* Face Container */}
@@ -24,10 +24,9 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
             <div className={`eyebrow right ${!isAwake ? 'sad' : 'happy'}`}></div>
           </div>
 
-          {/* Eyes & Cheeks Row */}
+          {/* Eyes Row */}
           <div className="eyes-row">
-            <div className={`cheek left ${isAwake ? 'active' : ''}`}></div>
-
+            {/* Left Eye */}
             <div className="eye left">
               <div className={`eyelid ${!isAwake ? 'closed' : ''}`}></div>
               <div className="pupil">
@@ -35,24 +34,23 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
               </div>
             </div>
 
+            {/* Nose (Tiny Square) */}
+            <div className="nose"></div>
+
+            {/* Right Eye */}
             <div className="eye right">
               <div className={`eyelid ${!isAwake ? 'closed' : ''}`}></div>
               <div className="pupil">
                 <div className="glint"></div>
               </div>
             </div>
-
-            <div className={`cheek right ${isAwake ? 'active' : ''}`}></div>
           </div>
-
-          {/* Nose (Geometric Square) */}
-          <div className="nose"></div>
 
           {/* Mouth */}
           <div className="mouth-container">
-            <svg width="36" height="18" viewBox="0 0 36 18" className={`mouth-svg ${isAwake ? 'happy' : 'sad'}`}>
-              <path d="M 6 6 Q 18 18 30 6" fill="none" stroke="#2D2D2D" strokeWidth="4" strokeLinecap="round" className="smile-path" />
-              <path d="M 6 12 Q 18 2 30 12" fill="none" stroke="#2D2D2D" strokeWidth="4" strokeLinecap="round" className="frown-path" />
+            <svg width="32" height="16" viewBox="0 0 32 16" className={`mouth-svg ${isAwake ? 'happy' : 'sad'}`}>
+              <path d="M 4 4 Q 16 16 28 4" fill="none" stroke="#1D1D1D" strokeWidth="3" strokeLinecap="square" className="smile-path" />
+              <path d="M 4 12 Q 16 2 28 12" fill="none" stroke="#1D1D1D" strokeWidth="3" strokeLinecap="square" className="frown-path" />
             </svg>
           </div>
         </div>
@@ -60,56 +58,59 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
         {/* Status Badge (Sharp Tag) */}
         <div className={`status-badge ${isAwake ? 'online' : 'offline'}`}>
           <div className="status-square"></div>
-          <span>{isAwake ? "ONLINE" : "OFFLINE"}</span>
+          <span>{isAwake ? "SYSTEM OK" : "OFFLINE"}</span>
         </div>
       </div>
 
       {/* Extraction Volume (Sharp Bar) */}
       <div className="volume-bar-container">
-        <div className="volume-label">STORAGE</div>
+        <div className="volume-header">
+          <span className="volume-label">BUFFER</span>
+          <span className="volume-value">{Math.floor(fillPercentage)}%</span>
+        </div>
         <div className="volume-track">
           <div
             className="volume-fill"
             style={{ width: `${fillPercentage}%` }}
           ></div>
         </div>
-        <div className="volume-value">{Math.floor(fillPercentage)}%</div>
       </div>
 
       <style jsx>{`
         .core-unit-container {
           width: 100%;
-          max-width: 260px;
+          max-width: 240px;
           margin: 0 auto;
           display: flex;
           flex-direction: column;
-          gap: 24px;
+          gap: 32px; /* Breathing room */
           align-items: center;
         }
 
         /* Bauhaus Main Chassis - The "Cube" */
         .core-chassis {
           position: relative;
-          width: 180px;
-          height: 180px;
-          background: #E8E5D5; /* Warm Beige */
+          width: 160px;
+          height: 160px;
+          background: #E8E6E1; /* Swiss Paper */
           border: 3px solid #1D1D1D;
-          border-radius: 0px; /* SHARP corners */
+          border-radius: 0px; /* SHARP */
           display: flex;
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          /* Hard, sharp shadow */
-          box-shadow: 8px 8px 0px rgba(0,0,0,0.15);
-          transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-          animation: float 8s ease-in-out infinite;
+          /* Sharp hard shadow */
+          box-shadow: 8px 8px 0px #1D1D1D;
+          transition: transform 0.5s ease, box-shadow 0.5s ease;
+          animation: float 6s ease-in-out infinite; 
+          z-index: 5;
         }
 
         .core-chassis.dormant {
-          background: #C4BDB0;
-          transform: translateY(4px);
-          box-shadow: 4px 4px 0px rgba(0,0,0,0.15);
+          background: #D0CDC5; 
+          box-shadow: 4px 4px 0px #555;
           animation: none;
+          transform: translateY(4px);
         }
 
         .face-container {
@@ -118,25 +119,24 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
           align-items: center;
           position: relative;
           z-index: 2;
-          transform: translateY(-8px);
+          width: 100%;
+          gap: 12px;
         }
 
         .eyes-row {
           display: flex;
           align-items: center;
           justify-content: center;
-          gap: 32px;
-          margin-bottom: 12px;
-          position: relative;
+          gap: 16px; 
           width: 100%;
         }
 
-        /* Geometric Eyes - Circles are a primary shape */
+        /* Geometric Eyes */
         .eye {
-          width: 36px;
-          height: 36px;
-          background: #1D1D1D;
-          border-radius: 50%; /* Circles allowed */
+          width: 24px;
+          height: 24px;
+          background: #1D1D1D; 
+          border-radius: 50%;
           position: relative;
           overflow: hidden;
         }
@@ -144,79 +144,62 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
         .eyelid {
           position: absolute;
           top: 0; left: 0; right: 0; height: 0%;
-          background: #E8E5D5; /* Matches chassis */
+          background: #E8E6E1;
           z-index: 10;
-          transition: height 0.3s ease;
+          transition: height 0.2s cubic-bezier(0.8, 0, 0.2, 1);
           border-bottom: 2px solid #1D1D1D;
         }
-        .core-chassis.dormant .eyelid { background: #C4BDB0; }
+        .core-chassis.dormant .eyelid { background: #D0CDC5; } 
 
-        .eyelid.closed { height: 70%; }
+        .eyelid.closed { height: 75%; }
+
+        /* Nose - Tiny Center Square anchor */
+        .nose {
+            width: 4px; height: 4px;
+            background: #1D1D1D;
+            opacity: 0.2;
+            margin-top: 8px; /* Offset down */
+        }
 
         .glint {
           position: absolute;
-          top: 8px; right: 8px;
-          width: 8px; height: 8px;
+          top: 4px; right: 4px;
+          width: 6px; height: 6px;
           background: #FFF;
           border-radius: 50%;
         }
 
-        .pupil { width: 100%; height: 100%; }
-
-        /* Eyebrows - Sharp Rectangles */
+        /* Eyebrows */
         .eyebrows-layer {
           position: absolute;
-          top: -24px;
-          width: 140px;
+          top: -18px;
+          width: 100px;
           display: flex;
           justify-content: space-between;
-          padding: 0 8px;
         }
 
         .eyebrow {
-          width: 24px;
-          height: 6px;
+          width: 20px;
+          height: 4px;
           background: #1D1D1D;
-          border-radius: 0px; /* Sharp */
+          border-radius: 0px;
           transition: transform 0.4s ease;
         }
 
-        .eyebrow.left.happy { transform: translateY(5px) rotate(-5deg); }
-        .eyebrow.right.happy { transform: translateY(5px) rotate(5deg); }
-        .eyebrow.left.sad { transform: translateY(12px) rotate(10deg); }
-        .eyebrow.right.sad { transform: translateY(12px) rotate(-10deg); }
-
-        /* Cheeks - Circles or Squares? Let's use Circles for warmth within geometry */
-        .cheek {
-          position: absolute;
-          top: 28px;
-          width: 14px;
-          height: 14px;
-          background: #E07A5F; /* Muted Terra Cotta */
-          border-radius: 50%;
-          opacity: 0;
-          transition: opacity 0.5s;
-        }
-        .cheek.left { left: -20px; }
-        .cheek.right { right: -20px; }
-        .cheek.active { opacity: 0.8; }
-
-        .nose {
-          width: 4px; height: 6px;
-          background: #1D1D1D;
-          border-radius: 0px; /* Sharp */
-          margin-bottom: 8px;
-          opacity: 0.3;
-        }
+        .eyebrow.left.happy { transform: translateY(0) rotate(-5deg); }
+        .eyebrow.right.happy { transform: translateY(0) rotate(5deg); }
+        .eyebrow.left.sad { transform: translateY(6px) rotate(10deg); }
+        .eyebrow.right.sad { transform: translateY(6px) rotate(-10deg); }
 
         /* Mouth */
         .mouth-container {
-          height: 20px;
+          height: 16px;
           display: flex;
           align-items: center;
           justify-content: center;
+          transform: translateY(-2px);
         }
-
+        
         .mouth-svg { overflow: visible; }
         .smile-path, .frown-path { transition: opacity 0.4s ease; opacity: 0; }
         .mouth-svg.happy .smile-path { opacity: 1; }
@@ -225,70 +208,72 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
         /* Sharp Badge */
         .status-badge {
           position: absolute;
-          bottom: -16px;
+          bottom: -14px;
+          left: -3px; /* Align with border */
           background: #1D1D1D;
-          padding: 4px 12px;
-          border-radius: 0px; /* Sharp */
+          padding: 4px 8px;
+          border-radius: 0px;
           display: flex;
           align-items: center;
-          gap: 8px;
-          box-shadow: 4px 4px 0px rgba(0,0,0,0.1);
+          gap: 6px;
           font-family: var(--font-mono);
-          font-size: 10px;
+          font-size: 9px;
           font-weight: 700;
-          color: #FFF;
-          letter-spacing: 1px;
+          color: #E8E6E1;
+          letter-spacing: 0.5px;
         }
+        
+        .status-square { width: 6px; height: 6px; background: #555; }
+        .status-badge.online .status-square { background: #FF4D00; } /* International Orange */
+        .status-badge.offline .status-square { background: #555; }
 
-        .status-square { width: 6px; height: 6px; background: #666; border-radius: 0px; }
-        .status-badge.online .status-square { background: #81B29A; } /* Muted Green */
-        .status-badge.offline .status-square { background: #E07A5F; } /* Muted Red */
-
-        /* Volume Bar - Sharp */
+        /* Volume Bar - Clean Industrial */
         .volume-bar-container {
           width: 100%;
-          padding: 0 4px;
           display: flex;
-          align-items: center;
-          gap: 12px;
+          flex-direction: column;
+          gap: 8px;
         }
 
-        .volume-label {
-          font-size: 10px;
-          font-weight: 700;
-          color: #888;
-          width: 45px;
-          font-family: var(--font-mono);
+        .volume-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 700;
+            color: #1D1D1D;
+            letter-spacing: 1px;
         }
 
         .volume-track {
-          flex: 1;
-          height: 14px;
+          width: 100%;
+          height: 16px;
           background: #FFF;
           border: 2px solid #1D1D1D;
-          border-radius: 0px; /* Sharp */
+          border-radius: 0px;
           position: relative;
+          /* Hatch pattern background */
+          background-image: repeating-linear-gradient(
+            45deg,
+            #FFF,
+            #FFF 4px,
+            #F0F0F0 4px,
+            #F0F0F0 8px
+          );
         }
 
         .volume-fill {
           height: 100%;
-          background: #1D1D1D;
-          border-radius: 0px; /* Sharp */
-          transition: width 0.5s ease;
-        }
-
-        .volume-value {
-          font-size: 11px;
-          font-weight: 800;
-          color: #1D1D1D;
-          width: 30px;
-          text-align: right;
-          font-family: var(--font-mono);
+          background: #FF4D00; /* International Orange */
+          border-radius: 0px;
+          transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+          border-right: 2px solid #1D1D1D; /* Sharp cut */
         }
 
         @keyframes float {
            0%, 100% { transform: translateY(0px); }
-           50% { transform: translateY(-4px); }
+           50% { transform: translateY(-8px); }
         }
       `}</style>
     </div>
