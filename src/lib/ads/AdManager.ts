@@ -35,74 +35,66 @@ export class AdManager {
      * Call this on app mount
      */
     public async init(): Promise<void> {
+        addLog("AdManager: Init called");
         if (!this.blockId) {
-            console.error("Adsgram Block ID not found. Ads will not work.");
-            if (process.env.NODE_ENV === "development") {
-                alert("DEV WARNING: NEXT_PUBLIC_ADSGRAM_BLOCK_ID is missing!");
-            }
+            addLog("ERR: No Block ID");
             return;
         }
 
-        // Load Adsgram script dynamically
         if (!document.getElementById("adsgram-script")) {
+            addLog(`AdManager: Loading script for ${this.blockId}`);
             const script = document.createElement("script");
             script.id = "adsgram-script";
             script.src = `https://adsgram.ai/js/adsgram.js?blockId=${this.blockId}`;
             script.async = true;
             script.onload = () => {
-                console.log("Adsgram script loaded successfully");
+                addLog("AdManager: Script Loaded");
                 this.isScriptLoaded = true;
             };
             script.onerror = (e) => {
-                console.error("Failed to load Adsgram script", e);
+                addLog(`AdManager: Script Failed ${e}`);
             };
             document.body.appendChild(script);
         } else {
+            addLog("AdManager: Script already exists");
             this.isScriptLoaded = true;
         }
     }
 
-    /**
-     * Show a rewarded video ad
-     * Returns true if user watched the ad, false otherwise
-     */
     public async showAd(): Promise<boolean> {
-        try {
-            // alert("Debug: Attempting showAd"); // Visible debug
+        addLog("AdManager: showAd() requested");
 
+        try {
             if (!this.blockId) {
-                alert("Error: No Block ID");
+                addLog("ERR: Missing Block ID");
                 return false;
             }
 
-            // 1. Try Adsgram (Primary)
             if (!window.Adsgram && !this.isScriptLoaded) {
-                alert("Error: Adsgram script not loaded");
+                addLog("ERR: Script not loaded yet");
                 return false;
             }
 
             if (window.Adsgram) {
+                addLog("AdManager: window.Adsgram found");
                 if (!this.adsgramController) {
-                    // alert("Initializing Adsgram Controller");
+                    addLog("AdManager: Init Controller (Debug: True)");
                     this.adsgramController = window.Adsgram.init({
                         blockId: this.blockId,
-                        debug: true, // Force debug to see test ads while in moderation
+                        debug: true,
                     });
                 }
 
-                // alert("Calling adsgram.show()");
+                addLog("AdManager: Showing Ad...");
                 await this.adsgramController.show();
-                // alert("Ad completed successfully");
+                addLog("AdManager: Ad Success!");
                 return true;
             } else {
-                alert("Error: window.Adsgram not found");
+                addLog("ERR: window.Adsgram missing despite script load");
             }
         } catch (error: any) {
-            // Use specific alert for user feedback
-            // alert(`Ad Error: ${error?.message || JSON.stringify(error)}`);
+            addLog(`AdManager Err: ${error?.message || error}`);
             console.error("Adsgram error/skip:", error);
-
-            // Fallback
             return this.showMonetagFallback();
         }
 

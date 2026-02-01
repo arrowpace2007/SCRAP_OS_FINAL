@@ -7,6 +7,7 @@ import { BoostSection } from "@/components/sections/BoostSection";
 import { BankSection } from "@/components/sections/BankSection";
 import { Toast } from "@/components/Toast";
 import { LoadingScreen } from "@/components/LoadingScreen";
+import { DebugConsole } from "@/components/DebugConsole";
 
 // Game Configuration - Balanced Economy v3
 // Design: Slower progression, more ad recharges, higher upgrade costs
