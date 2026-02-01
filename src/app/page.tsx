@@ -46,9 +46,31 @@ const INITIAL_STATE: GameState = {
     spinWheelLastUsed: 0,
 };
 
+import { useRouter } from "next/navigation";
+
+// ... imports
+
 export default function Home() {
+    const router = useRouter();
     const [activeTab, setActiveTab] = useState<"lab" | "boost" | "bank">("lab");
-    const [gameState, setGameState] = useState<GameState>(INITIAL_STATE);
+    const [adminTapCount, setAdminTapCount] = useState(0);
+    // ... other state
+
+    // Secret Admin Access: Tap "Bank" 5 times
+    const handleTabChange = (tab: "lab" | "boost" | "bank") => {
+        if (tab === "bank" && activeTab === "bank") {
+            const newCount = adminTapCount + 1;
+            setAdminTapCount(newCount);
+            if (newCount >= 5) {
+                router.push("/admin");
+            }
+        } else {
+            setAdminTapCount(0);
+        }
+        setActiveTab(tab);
+    };
+
+    // ... useEffects
     const [toastMessage, setToastMessage] = useState<string | null>(null);
     const [isLoaded, setIsLoaded] = useState(false);
 
@@ -291,7 +313,7 @@ export default function Home() {
                 )}
             </div>
 
-            <BottomNav activeTab={activeTab} onTabChange={setActiveTab} />
+            <BottomNav activeTab={activeTab} onTabChange={handleTabChange} />
             {toastMessage && <Toast message={toastMessage} onClose={() => setToastMessage(null)} />}
         </main>
     );
