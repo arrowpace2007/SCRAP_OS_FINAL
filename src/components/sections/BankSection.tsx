@@ -73,7 +73,7 @@ export const BankSection: FC<BankSectionProps> = ({ gameState, tonPrice, onWithd
         setIsWithdrawing(false);
     };
 
-    const MINIMUM_WITHDRAWAL = 10000;
+    const MINIMUM_WITHDRAWAL = 50;
     const COIN_TO_TON_RATE = 0.00001;
 
     const tonAmount = gameState.totalCoins * COIN_TO_TON_RATE;
