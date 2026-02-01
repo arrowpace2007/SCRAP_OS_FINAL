@@ -32,8 +32,6 @@ const shortenAddress = (address: string) => {
     return `${address.slice(0, 6)}...${address.slice(-4)}`;
 };
 
-// ... imports
-
 // Add History Item Interface
 interface HistoryItem {
     id: string;
@@ -43,10 +41,16 @@ interface HistoryItem {
 }
 
 export const BankSection: FC<BankSectionProps> = ({ gameState, tonPrice, onWithdraw }) => {
-    // ... existing hooks
     const [tonConnectUI] = useTonConnectUI();
     const wallet = useTonWallet();
     const [isWithdrawing, setIsWithdrawing] = useState(false);
+
+    const isConnected = !!wallet;
+    // Formatting address
+    const rawAddress = wallet?.account?.address || "";
+    const walletAddress = rawAddress
+        ? Address.parse(rawAddress).toString({ urlSafe: true, bounceable: false })
+        : "";
 
     // History State
     const [history, setHistory] = useState<HistoryItem[]>([]);
@@ -76,16 +80,45 @@ export const BankSection: FC<BankSectionProps> = ({ gameState, tonPrice, onWithd
         fetchHistory();
     }, [gameState.totalCoins]); // Refresh when coins change (implying potentiual withdrawal)
 
-    // ... existing logic & handlers
+    const handleConnect = async () => {
+        if (isConnected) {
+            await tonConnectUI.disconnect();
+        } else {
+            await tonConnectUI.openModal();
+        }
+    };
+
+    const handleInvite = () => {
+        const inviteLink = "https://t.me/share/url?url=https://t.me/YourBotName&text=Join%20me%20mining%20TON!";
+        if (typeof window !== 'undefined' && (window as any).Telegram?.WebApp) {
+            (window as any).Telegram.WebApp.openTelegramLink(inviteLink);
+        } else {
+            window.open(inviteLink, '_blank');
+        }
+    };
+
+    const handleWithdraw = async () => {
+        if (!canWithdraw) return;
+        if (!isConnected) {
+            alert("Please connect your TON wallet first.");
+            return;
+        }
+
+        setIsWithdrawing(true);
+        await onWithdraw(walletAddress, gameState.totalCoins);
+        setIsWithdrawing(false);
+    };
 
     const MINIMUM_WITHDRAWAL = 10000;
     const COIN_TO_TON_RATE = 0.00001; // 10000 PTS = 0.1 TON
 
-    // ... existing calculations
+    const tonAmount = gameState.totalCoins * COIN_TO_TON_RATE;
+    const usdAmount = tonAmount * tonPrice;
+    const canWithdraw = gameState.totalCoins >= MINIMUM_WITHDRAWAL;
+    const progress = Math.min(100, (gameState.totalCoins / MINIMUM_WITHDRAWAL) * 100);
 
     return (
         <div className="bank-section">
-            {/* ... Existing UI Components ... */}
             <h1 className="header-large">BANK</h1>
             <p className="subtitle">LIQUIDITY TERMINAL // V.0.9</p>
 
@@ -131,7 +164,23 @@ export const BankSection: FC<BankSectionProps> = ({ gameState, tonPrice, onWithd
                 </div>
             </div>
 
-            {/* 3. Withdrawal Switch */}
+            {/* 3. Invite 'Punch Card' */}
+            <div className="punch-card" onClick={handleInvite} style={{ cursor: 'pointer' }}>
+                <div className="pc-holes">
+                    <span></span><span></span><span></span><span></span>
+                </div>
+                <div className="pc-content">
+                    <div className="pc-left">
+                        <h3 className="pc-title">REFERRAL KEY</h3>
+                        <span className="pc-reward">REWARD: 50 PTS</span>
+                    </div>
+                    <button className="btn-icon-square">
+                        <IconShare />
+                    </button>
+                </div>
+            </div>
+
+            {/* 4. Withdrawal Switch */}
             <div className={`switch-panel ${canWithdraw ? 'ready' : 'locked'}`}>
                 <div className="switch-header">
                     <span>OUTBOUND TRANSFER</span>
@@ -147,7 +196,7 @@ export const BankSection: FC<BankSectionProps> = ({ gameState, tonPrice, onWithd
                 </button>
             </div>
 
-            {/* 4. History Log */}
+            {/* 5. History Log */}
             <div className="history-panel">
                 <div className="hp-header">TRANSACTION LOG</div>
                 <div className="hp-list">
@@ -202,6 +251,14 @@ export const BankSection: FC<BankSectionProps> = ({ gameState, tonPrice, onWithd
                 .btn-icon { width: 48px; background: #F4A261; color: #1D1D1D; display: flex; align-items: center; justify-content: center; }
                 .btn-text { flex: 1; display: flex; align-items: center; justify-content: center; font-family: var(--font-header); font-weight: 900; font-size: 0.9rem; letter-spacing: 1px; }
                 .btn-deco { width: 10px; background: #E63946; }
+
+                .punch-card { background: #F4A261; display: flex; border-left: 6px dotted #1D1D1D; border-right: 2px solid #1D1D1D; border-top: 2px solid #1D1D1D; border-bottom: 2px solid #1D1D1D; padding: 16px; align-items: center; position: relative; box-shadow: 4px 4px 0px rgba(0,0,0,0.1); }
+                .pc-holes { position: absolute; left: -6px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-around; }
+                .pc-holes span { width: 12px; height: 12px; background: #F5F0E6; border-radius: 50%; border: 2px solid #1D1D1D; margin-left: -6px; }
+                .pc-content { display: flex; flex: 1; justify-content: space-between; align-items: center; }
+                .pc-title { font-family: var(--font-header); font-size: 1.2rem; font-weight: 900; line-height: 1; margin-bottom: 4px; }
+                .pc-reward { font-family: var(--font-mono); font-size: 0.8rem; background: #1D1D1D; color: #F5F0E6; padding: 2px 6px; }
+                .btn-icon-square { width: 40px; height: 40px; background: #F5F0E6; border: 2px solid #1D1D1D; display: flex; align-items: center; justify-content: center; color: #1D1D1D; }
 
                 .switch-panel { border: 2px solid #1D1D1D; padding: 16px; background: #F5F0E6; }
                 .switch-header { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 700; margin-bottom: 12px; text-transform: uppercase; }
