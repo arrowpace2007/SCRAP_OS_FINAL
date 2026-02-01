@@ -14,32 +14,29 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
   return (
     <div className="core-unit-container">
       {/* Main Chassis */}
+      {/* Main Chassis */}
       <div className={`core-chassis ${isAwake ? "active" : "dormant"}`}>
         {/* Sensor Array (Face) - High Contrast */}
         <div className="sensor-array">
           {/* Left Eye - Optic Lens */}
           <div className="optic-unit left">
-            <div className="lens-shutter"></div>
+            <div className={`lens-shutter ${!isAwake ? 'closed' : ''}`}></div>
             <div className="lens-core"></div>
           </div>
 
           {/* Bridge */}
           <div className="bridge-connector"></div>
 
-          {/* Right Eye - Data Sensor */}
+          {/* Right Eye - Optic Lens (Symmetric) */}
           <div className="optic-unit right">
-            <div className="d-pad-eye">
-              <div className="d-dot"></div>
-              <div className="d-dot"></div>
-              <div className="d-dot"></div>
-              <div className="d-dot active"></div>
-            </div>
+            <div className={`lens-shutter ${!isAwake ? 'closed' : ''}`}></div>
+            <div className="lens-core"></div>
           </div>
         </div>
 
-        {/* Input/Mouth Slot */}
-        <div className="input-slot">
-          <div className="slot-line"></div>
+        {/* Mouth Slot - Dynamic Emotion */}
+        <div className={`mouth-slot ${isAwake ? 'happy' : 'sad'}`}>
+          <div className="mouth-line"></div>
         </div>
 
         {/* Status Light */}
@@ -94,14 +91,14 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
           align-items: center;
           justify-content: center;
           box-shadow: 6px 6px 0px #1D1D1D;
-          transition: all 0.3s ease;
+          transition: all 0.5s ease;
           overflow: hidden;
         }
 
         .core-chassis.dormant {
           background: #D3CDC0;
-          opacity: 0.9;
-          filter: grayscale(100%);
+          opacity: 0.8;
+          filter: grayscale(100%) contrast(0.9);
         }
 
         .sensor-array {
@@ -114,18 +111,14 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
         .optic-unit {
           width: 60px;
           height: 60px;
-          background: #1D1D1D;
+          background: #F5F0E6;
+          border: 3px solid #1D1D1D;
+          border-radius: 50%;
           display: flex;
           align-items: center;
           justify-content: center;
           position: relative;
-        }
-        
-        .optic-unit.left {
-           border-radius: 50%;
-           border: 3px solid #1D1D1D;
-           background: #F5F0E6; /* Cutout style */
-           overflow: hidden;
+          overflow: hidden;
         }
         
         .lens-core {
@@ -134,6 +127,12 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
            background: #1D1D1D;
            border-radius: 50%;
            animation: scan 4s infinite ease-in-out;
+           transition: transform 0.3s;
+        }
+
+        .core-chassis.dormant .lens-core {
+            transform: scale(0.5);
+            animation: none;
         }
         
         .lens-shutter {
@@ -141,53 +140,58 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
            top: 0; left: 0; right: 0; height: 0%;
            background: #1D1D1D;
            animation: blink 5s infinite;
+           z-index: 2;
+           transition: height 0.3s ease;
         }
 
-        .optic-unit.right {
-           border-radius: 8px;
-           background: #1D1D1D;
-        }
-
-        .d-pad-eye {
-           display: grid;
-           grid-template-columns: 1fr 1fr;
-           gap: 4px;
-        }
-
-        .d-dot {
-           width: 8px;
-           height: 8px;
-           background: #555;
-           border-radius: 50%;
-        }
-
-        .d-dot.active {
-           background: #E63946;
-           box-shadow: 0 0 8px #E63946;
-           animation: pulse-fast 1s infinite;
+        .lens-shutter.closed {
+            height: 80%; /* Droopy eyelids for sadness/sleep */
+            animation: none;
         }
 
         .bridge-connector {
-           width: 30px;
-           height: 8px;
+           width: 20px;
+           height: 6px;
            background: #1D1D1D;
            border-radius: 4px;
         }
 
-        .input-slot {
+        /* Mouth Styles */
+        .mouth-slot {
            width: 60px;
-           height: 12px;
-           background: #2D2D2D;
-           border-radius: 6px;
+           height: 20px;
            display: flex;
-           align-items: center;
            justify-content: center;
+           align-items: center;
+           transition: all 0.3s ease;
         }
 
-        .slot-line {
-           width: 50px;
-           height: 2px;
-           background: #000;
+        .mouth-line {
+            width: 40px;
+            height: 6px;
+            background: #1D1D1D;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        /* Happy State */
+        .mouth-slot.happy .mouth-line {
+            width: 40px;
+            height: 20px;
+            background: transparent;
+            border-bottom: 6px solid #1D1D1D;
+            border-radius: 50%;
+            margin-top: -10px; /* Adjust positioning */
+        }
+
+        /* Sad State */
+        .mouth-slot.sad .mouth-line {
+            width: 40px;
+            height: 20px;
+            background: transparent;
+            border-top: 6px solid #1D1D1D;
+            border-radius: 50%;
+            margin-top: 10px;
         }
 
         .status-indicator {
@@ -282,7 +286,7 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
 
         @keyframes blink {
            0%, 45%, 55%, 100% { height: 0%; }
-           50% { height: 100%; }
+           50% { height: 20%; }
         }
 
         @keyframes scan {
