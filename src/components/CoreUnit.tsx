@@ -14,7 +14,6 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
   return (
     <div className="core-unit-container">
       {/* Main Chassis */}
-      {/* Main Chassis */}
       <div className={`core-chassis ${isAwake ? "active" : "dormant"}`}>
         {/* Sensor Array (Face) - High Contrast */}
         <div className="sensor-array">
@@ -52,7 +51,7 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
         <div className="corner c-br"></div>
       </div>
 
-      /* Extraction Volume */
+      {/* Extraction Volume */}
       <div className="volume-indicator">
         <div className="volume-header">
           <span className="v-label">EXT. CAPACITY</span>
@@ -317,7 +316,9 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
 
         @keyframes scan {
            0%, 100% { transform: scale(1); }
-           50% { transform: scale(0.9); }
+          50% { transform: scale(0.9); }
         }
+      `}</style>
+    </div>
   );
 };
