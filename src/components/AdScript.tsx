@@ -4,24 +4,20 @@ import Script from "next/script";
 import { addLog } from "./DebugConsole";
 
 export function AdScript() {
-    const blockId = process.env.NEXT_PUBLIC_ADSGRAM_BLOCK_ID;
-
-    if (!blockId) {
-        return null;
-    }
-
-    const scriptUrl = `https://adsgram.ai/js/adsgram.js?blockId=${blockId}`;
+    // Correct URL for Adsgram SDK (sad.min.js)
+    // We do NOT pass blockId in the URL anymore, it is passed in init()
+    const scriptUrl = "https://sad.adsgram.ai/js/sad.min.js";
 
     // Diagnostic fetch
     if (typeof window !== 'undefined') {
         const checkConnectivity = async () => {
             try {
                 addLog(`AdScript: Diagnostic Fetch -> ${scriptUrl}`);
+                // HEAD request to check availability
                 const res = await fetch(scriptUrl, { method: 'HEAD' });
                 addLog(`AdScript: Fetch Status: ${res.status}`);
             } catch (e: any) {
-                addLog(`AdScript: Fetch FAILED: ${e.message || e}`);
-                addLog("HINT: AdBlocker or CSP issue.");
+                addLog(`AdScript: Fetch check info: ${e.message || e}`);
             }
         };
         // Run once
