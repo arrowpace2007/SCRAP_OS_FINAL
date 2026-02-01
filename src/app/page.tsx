@@ -53,8 +53,8 @@ import { useRouter } from "next/navigation";
 export default function Home() {
     const router = useRouter();
     const [activeTab, setActiveTab] = useState<"lab" | "boost" | "bank">("lab");
+    const [gameState, setGameState] = useState<GameState>(INITIAL_STATE);
     const [adminTapCount, setAdminTapCount] = useState(0);
-    // ... other state
 
     // Secret Admin Access: Tap "Bank" 5 times
     const handleTabChange = (tab: "lab" | "boost" | "bank") => {
