@@ -1,6 +1,6 @@
 "use client";
 
-import { FC, useState } from "react";
+import { FC, useState, useEffect } from "react";
 import { GameState } from "@/app/page";
 import { useTonConnectUI, useTonWallet } from "@tonconnect/ui-react";
 import { Address } from "@ton/core";
