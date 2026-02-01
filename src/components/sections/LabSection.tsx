@@ -98,8 +98,7 @@ export const LabSection: FC<LabSectionProps> = ({
 
                 <CoreUnit
                     isAwake={gameState.isAwake}
-                    currentCoins={gameState.currentCoins}
-                    capacity={levelConfig.capacity}
+                    batteryPercent={(gameState.wakeTimeRemaining / levelConfig.wakeTime) * 100}
                 />
 
                 <div className="extraction-meta mt-2 flex justify-between text-xs font-mono text-gray-500">
