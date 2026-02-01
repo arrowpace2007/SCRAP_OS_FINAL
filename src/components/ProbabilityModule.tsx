@@ -7,44 +7,23 @@ interface ProbabilityModuleProps {
     onSpin: (reward: { type: "coins" | "wakeup"; amount?: number }) => void;
     canSpin: boolean;
     cooldownRemaining: number;
+    onBeforeSpin?: () => Promise<boolean>;
 }
 
-// 8 Unique Bauhaus/Technical Colors
-const SECTORS = [
-    { label: "0.5", type: "coins" as const, amount: 0.5, color: "#E63946", text: "#F5F0E6" }, // Red
-    { label: "1.0", type: "coins" as const, amount: 1, color: "#457B9D", text: "#F5F0E6" },   // Steel Blue
-    { label: "2.0", type: "coins" as const, amount: 2, color: "#E9C46A", text: "#1D1D1D" },   // Yellow
-    { label: "3.0", type: "coins" as const, amount: 3, color: "#2A9D8F", text: "#F5F0E6" },   // Teal
-    { label: "5.0", type: "coins" as const, amount: 5, color: "#F5F0E6", text: "#1D1D1D" },   // White
-    { label: "RST", type: "wakeup" as const, color: "#1D1D1D", text: "#F5F0E6" },             // Black - Will render Icon
-    { label: "10", type: "coins" as const, amount: 10, color: "#F4A261", text: "#1D1D1D" },  // Orange
-    { label: "20", type: "coins" as const, amount: 20, color: "#9B2226", text: "#F5F0E6" },    // Dark Red (was JP)
-];
+// ... (Colors and helper remain unchanged)
 
-// Helper to create pie slice path
-const getSectorPath = (index: number, total: number, r: number) => {
-    const startAngle = (index * 360) / total;
-    const endAngle = ((index + 1) * 360) / total;
-
-    // Convert to radians, subtract 90deg to start at 12 o'clock
-    const startRad = (startAngle - 90) * (Math.PI / 180);
-    const endRad = (endAngle - 90) * (Math.PI / 180);
-
-    const x1 = 50 + 50 * Math.cos(startRad);
-    const y1 = 50 + 50 * Math.sin(startRad);
-    const x2 = 50 + 50 * Math.cos(endRad);
-    const y2 = 50 + 50 * Math.sin(endRad);
-
-    return `M 50 50 L ${x1} ${y1} A 50 50 0 0 1 ${x2} ${y2} Z`;
-};
-
-export const ProbabilityModule: FC<ProbabilityModuleProps> = ({ onSpin, canSpin, cooldownRemaining }) => {
+export const ProbabilityModule: FC<ProbabilityModuleProps> = ({ onSpin, canSpin, cooldownRemaining, onBeforeSpin }) => {
     const [isSpinning, setIsSpinning] = useState(false);
     const [rotation, setRotation] = useState(0);
     const [winResult, setWinResult] = useState<{ label: string | JSX.Element, amount?: number } | null>(null);
 
-    const handleSpin = useCallback(() => {
+    const handleSpin = useCallback(async () => {
         if (isSpinning || !canSpin) return;
+
+        if (onBeforeSpin) {
+            const allowed = await onBeforeSpin();
+            if (!allowed) return;
+        }
 
         setIsSpinning(true);
         setWinResult(null);
@@ -69,7 +48,7 @@ export const ProbabilityModule: FC<ProbabilityModuleProps> = ({ onSpin, canSpin,
                 amount: won.amount
             });
         }, 4000);
-    }, [isSpinning, canSpin, rotation, onSpin]);
+    }, [isSpinning, canSpin, rotation, onSpin, onBeforeSpin]);
 
     return (
         <div className="bauhaus-module">

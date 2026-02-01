@@ -13,6 +13,7 @@ interface LabSectionProps {
     onCollect: () => void;
     onWakeUp: (method: "ad" | "coins") => void;
     onSpin: (reward: { type: "coins" | "wakeup"; amount?: number }) => void;
+    onBeforeSpin?: () => Promise<boolean>;
 }
 
 export const LabSection: FC<LabSectionProps> = ({
@@ -21,6 +22,7 @@ export const LabSection: FC<LabSectionProps> = ({
     onCollect,
     onWakeUp,
     onSpin,
+    onBeforeSpin,
 }) => {
     const [showWakeModal, setShowWakeModal] = useState(false);
     const [showHowToPlay, setShowHowToPlay] = useState(false);
@@ -159,6 +161,7 @@ export const LabSection: FC<LabSectionProps> = ({
                     onSpin={onSpin}
                     canSpin={canSpin}
                     cooldownRemaining={spinCooldownRemaining}
+                    onBeforeSpin={onBeforeSpin}
                 />
             </div>
 
