@@ -1,7 +1,7 @@
 "use client";
 
 import { FC, useState } from "react";
-import { GameState } from "@/app/page";
+import { GameState } from "@/lib/gameConfig";
 import { CoreUnit } from "@/components/CoreUnit";
 import { ProbabilityModule } from "@/components/ProbabilityModule";
 import { HowToPlayModal } from "@/components/HowToPlayModal";

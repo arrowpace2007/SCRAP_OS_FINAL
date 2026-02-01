@@ -184,7 +184,7 @@ export const BankSection: FC<BankSectionProps> = ({ gameState, tonPrice, onWithd
             <div className={`switch-panel ${canWithdraw ? 'ready' : 'locked'}`}>
                 <div className="switch-header">
                     <span>OUTBOUND TRANSFER</span>
-                    <span className="font-mono">{progress.toFixed(0)}% CHARGED</span>
+                    <span className="font-mono">{progress.toFixed(2)}% CHARGED</span>
                 </div>
 
                 <div className="progress-track">

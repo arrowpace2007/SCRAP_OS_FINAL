@@ -1,7 +1,7 @@
 "use client";
 
 import { FC, useState } from "react";
-import { GameState, LEVEL_CONFIG, COMPONENT_COSTS } from "@/app/page";
+import { GameState, LEVEL_CONFIG, COMPONENT_COSTS } from "@/lib/gameConfig";
 import { HowToPlayModal } from "@/components/HowToPlayModal";
 import { IconBattery, IconGraph, IconStorage } from "@/components/Icons";
 
