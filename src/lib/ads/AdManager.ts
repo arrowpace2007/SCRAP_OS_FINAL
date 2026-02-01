@@ -67,33 +67,41 @@ export class AdManager {
      */
     public async showAd(): Promise<boolean> {
         try {
+            // alert("Debug: Attempting showAd"); // Visible debug
+
             if (!this.blockId) {
-                console.warn("No Block ID provided for ads.");
+                alert("Error: No Block ID");
                 return false;
             }
 
             // 1. Try Adsgram (Primary)
-            // Wait a moment if script check fails slightly (race condition)
             if (!window.Adsgram && !this.isScriptLoaded) {
-                console.warn("Adsgram script not loaded yet.");
+                alert("Error: Adsgram script not loaded");
+                return false;
             }
 
             if (window.Adsgram) {
                 if (!this.adsgramController) {
+                    // alert("Initializing Adsgram Controller");
                     this.adsgramController = window.Adsgram.init({
                         blockId: this.blockId,
-                        debug: process.env.NODE_ENV === "development",
+                        debug: true, // Force debug to see test ads while in moderation
                     });
                 }
 
+                // alert("Calling adsgram.show()");
                 await this.adsgramController.show();
+                // alert("Ad completed successfully");
                 return true;
             } else {
-                console.warn("Adsgram object not found in window. Fallback needed.");
+                alert("Error: window.Adsgram not found");
             }
-        } catch (error) {
+        } catch (error: any) {
+            // Use specific alert for user feedback
+            // alert(`Ad Error: ${error?.message || JSON.stringify(error)}`);
             console.error("Adsgram error/skip:", error);
-            // Fallback to Monetag would go here
+
+            // Fallback
             return this.showMonetagFallback();
         }
 
