@@ -25,6 +25,11 @@ export const LabSection: FC<LabSectionProps> = ({
     const [showHowToPlay, setShowHowToPlay] = useState(false);
     const [showClaimModal, setShowClaimModal] = useState(false);
 
+    // Calculate Dynamic Restoration Status (Max Level = 5 per stat * 3 stats = 15 total)
+    const MAX_TOTAL_LEVELS = 15;
+    const currentTotalLevels = gameState.upgrades.battery + gameState.upgrades.speed + gameState.upgrades.storage;
+    const restorationPercent = Math.min(100, Math.floor((currentTotalLevels / MAX_TOTAL_LEVELS) * 100));
+
     return (
         <div className="lab-section">
             {/* Header & Balance */}
@@ -41,14 +46,14 @@ export const LabSection: FC<LabSectionProps> = ({
                 </div>
             </div>
 
-            {/* Server Restoration Bar - GLOBAL GOAL */}
+            {/* Server Restoration Bar - DYNAMIC GOAL */}
             <div className="restoration-container">
                 <div className="restoration-header">
-                    <span className="res-label">SERVER RESTORATION</span>
-                    <span className="res-val">42%</span>
+                    <span className="res-label">SYSTEM INTEGRITY</span>
+                    <span className="res-val">{restorationPercent}%</span>
                 </div>
                 <div className="res-track">
-                    <div className="res-fill" style={{ width: '42%' }}>
+                    <div className="res-fill" style={{ width: `${restorationPercent}%` }}>
                         <div className="res-glitch"></div>
                     </div>
                 </div>
