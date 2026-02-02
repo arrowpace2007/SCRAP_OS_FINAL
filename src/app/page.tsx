@@ -201,19 +201,25 @@ export default function Home() {
         }
     };
 
-    const handleCollect = async () => {
+    const handleCollect = async (multiplier: number = 1) => {
         if (gameState.currentCoins <= 0) return;
 
-        // Aggressive Ad Check
-        const authorized = await playAdAndProceed();
-        if (!authorized) return;
+        let finalMultiplier = multiplier;
+
+        // If trying to claim double (or more), force ad check
+        if (multiplier > 1) {
+            const authorized = await playAdAndProceed();
+            if (!authorized) return; // User cancelled or ad failed
+        }
 
         setGameState((prev) => ({
             ...prev,
-            totalCoins: prev.totalCoins + prev.currentCoins,
+            totalCoins: prev.totalCoins + (prev.currentCoins * finalMultiplier),
             currentCoins: 0,
         }));
-        showToast(`Extracted ${gameState.currentCoins.toFixed(2)} PTS`);
+
+        const gained = gameState.currentCoins * finalMultiplier;
+        showToast(`Extracted ${gained.toFixed(2)} PTS`);
     };
 
     const handleWakeUp = async (method: "ad" | "coins") => {

@@ -6,11 +6,12 @@ import { CoreUnit } from "@/components/CoreUnit";
 import { ProbabilityModule } from "@/components/ProbabilityModule";
 import { HowToPlayModal } from "@/components/HowToPlayModal";
 import { IconBattery, IconGraph, IconStorage } from "@/components/Icons";
+import { ClaimModal } from "@/components/ClaimModal";
 
 interface LabSectionProps {
     gameState: GameState;
     levelConfig: { coinRate: number; capacity: number; wakeTime: number };
-    onCollect: () => void;
+    onCollect: (multiplier: number) => void;
     onWakeUp: (method: "ad" | "coins") => void;
     onSpin: (reward: { type: "coins" | "wakeup"; amount?: number }) => void;
     onBeforeSpin?: () => Promise<boolean>;
@@ -28,6 +29,7 @@ export const LabSection: FC<LabSectionProps> = ({
 }) => {
     const [showWakeModal, setShowWakeModal] = useState(false);
     const [showHowToPlay, setShowHowToPlay] = useState(false);
+    const [showClaimModal, setShowClaimModal] = useState(false);
     const SPIN_COOLDOWN = 3 * 60;
 
     const spinCooldownRemaining = Math.max(
@@ -121,7 +123,7 @@ export const LabSection: FC<LabSectionProps> = ({
                         </div>
                         <button
                             className="btn btn-primary btn-full"
-                            onClick={onCollect}
+                            onClick={() => setShowClaimModal(true)}
                             disabled={gameState.currentCoins <= 0}
                         >
                             COLLECT TO WALLET
@@ -186,6 +188,16 @@ export const LabSection: FC<LabSectionProps> = ({
                     onBeforeSpin={onBeforeSpin}
                 />
             </div>
+
+            <ClaimModal
+                isOpen={showClaimModal}
+                onClose={() => setShowClaimModal(false)}
+                amount={gameState.currentCoins}
+                onClaim={(method) => {
+                    onCollect(method === "double" ? 2 : 1);
+                    setShowClaimModal(false);
+                }}
+            />
 
             <style jsx>{`
         .lab-section {

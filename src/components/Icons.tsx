@@ -45,3 +45,18 @@ export const IconBank = ({ size = 24 }: { size?: number }) => (
         <line x1="2" y1="11" x2="22" y2="11" />
     </svg>
 );
+
+export const IconCoins = ({ size = 24 }: { size?: number }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 16v-8" />
+        <path d="M9.5 10c0-1.1 1.1-2 2.5-2s2.5 .9 2.5 2c0 1.6-1.5 1.7-2.5 2s-2.5 .4-2.5 2c0 1.1 1.1 2 2.5 2s2.5-.9 2.5-2" />
+    </svg>
+);
+
+export const IconAd = ({ size = 24 }: { size?: number }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="2" y="4" width="20" height="16" rx="2" />
+        <path d="M10 9l5 3l-5 3v-6" />
+    </svg>
+);
