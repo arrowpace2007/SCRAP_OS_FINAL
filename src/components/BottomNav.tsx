@@ -88,16 +88,31 @@ export const BottomNav: FC<BottomNavProps> = ({ activeTab, onTabChange }) => {
                 .nav-item {
                     transition: all 0.3s ease;
                     min-width: 40px;
+                    border: none;
+                    background: transparent;
+                    color: #8B8B8B;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 8px;
+                    cursor: pointer;
+                }
+                .nav-item:hover {
+                    color: #1D1D1D;
+                    background: rgba(0,0,0,0.05);
+                    border-radius: 12px;
                 }
                 .nav-item.active {
                     flex-grow: 1.5;
-                    background: rgba(255, 255, 255, 0.1);
+                    background: #1D1D1D;
+                    color: #F5F0E6;
                     border-radius: 12px;
+                    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
                 }
                 .nav-item span {
                     font-size: 0.7rem;
                     font-weight: 700;
-                    margin-left: 4px;
+                    margin-left: 6px;
                     white-space: nowrap;
                     animation: fadeIn 0.3s ease;
                 }
