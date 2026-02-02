@@ -83,10 +83,9 @@ export const BottomNav: FC<BottomNavProps> = ({ activeTab, onTabChange }) => {
                 <IconBank />
                 {activeTab === "bank" && <span>BANK</span>}
             </button>
-
             <style jsx>{`
                 .nav-item {
-                    transition: all 0.3s ease;
+                    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
                     min-width: 40px;
                     border: none;
                     background: transparent;
@@ -96,6 +95,8 @@ export const BottomNav: FC<BottomNavProps> = ({ activeTab, onTabChange }) => {
                     justify-content: center;
                     padding: 8px;
                     cursor: pointer;
+                    outline: none;
+                    -webkit-tap-highlight-color: transparent;
                 }
                 .nav-item:hover {
                     color: #1D1D1D;
@@ -103,17 +104,24 @@ export const BottomNav: FC<BottomNavProps> = ({ activeTab, onTabChange }) => {
                     border-radius: 12px;
                 }
                 .nav-item.active {
-                    flex-grow: 1.5;
+                    flex-grow: 2;
                     background: #1D1D1D;
                     color: #F5F0E6;
                     border-radius: 12px;
-                    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+                }
+                :global(.nav-item.active svg) {
+                    min-width: 20px;
+                    min-height: 20px;
+                    flex-shrink: 0;
                 }
                 .nav-item span {
                     font-size: 0.7rem;
                     font-weight: 700;
                     margin-left: 6px;
                     white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
                     animation: fadeIn 0.3s ease;
                 }
                 @keyframes fadeIn {
