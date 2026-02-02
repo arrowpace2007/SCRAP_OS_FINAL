@@ -86,14 +86,14 @@ export const BottomNav: FC<BottomNavProps> = ({ activeTab, onTabChange }) => {
             <style jsx>{`
                 .nav-item {
                     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-                    min-width: 40px;
+                    min-width: 32px; /* Reduced min-width to allow more space for active tab */
                     border: none;
                     background: transparent;
                     color: #8B8B8B;
                     display: flex;
                     align-items: center;
                     justify-content: center;
-                    padding: 8px;
+                    padding: 8px 4px; /* Reduced side padding */
                     cursor: pointer;
                     outline: none;
                     -webkit-tap-highlight-color: transparent;
@@ -104,24 +104,26 @@ export const BottomNav: FC<BottomNavProps> = ({ activeTab, onTabChange }) => {
                     border-radius: 12px;
                 }
                 .nav-item.active {
-                    flex-grow: 2;
+                    flex-grow: 3; /* Increased growth factor */
                     background: #1D1D1D;
                     color: #F5F0E6;
                     border-radius: 12px;
+                    padding: 8px 12px; /* Ensure padding for text */
                     box-shadow: 0 4px 10px rgba(0,0,0,0.15);
                 }
                 :global(.nav-item.active svg) {
-                    min-width: 20px;
-                    min-height: 20px;
+                    min-width: 18px; /* Slightly smaller strict min-width if needed */
+                    min-height: 18px;
                     flex-shrink: 0;
                 }
                 .nav-item span {
-                    font-size: 0.7rem;
-                    font-weight: 700;
+                    font-size: 0.65rem; /* Slightly smaller font */
+                    font-weight: 800;
+                    letter-spacing: -0.5px; /* Tighten text */
                     margin-left: 6px;
                     white-space: nowrap;
                     overflow: hidden;
-                    text-overflow: ellipsis;
+                    text-overflow: clip; /* Try to show full text even if tight */
                     animation: fadeIn 0.3s ease;
                 }
                 @keyframes fadeIn {
