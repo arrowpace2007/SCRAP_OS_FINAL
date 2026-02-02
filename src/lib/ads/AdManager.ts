@@ -1,5 +1,7 @@
-import { GAME_CONFIG } from "../game/config";
 import { addLog } from "../../components/DebugConsole";
+
+// Monetag SDK import (will be dynamically imported for SSR safety)
+let createAdHandler: any = null;
 
 declare global {
     interface Window {
@@ -8,19 +10,23 @@ declare global {
                 show: () => Promise<void>;
             };
         };
-        // Monetag fallback (if using a specific SDK)
-        monetag?: any;
     }
 }
 
 export class AdManager {
     private static instance: AdManager;
-    private blockId: string;
+
+    // Monetag config
+    private monetagZoneId: string;
+    private monetagHandler: (() => Promise<void>) | null = null;
+
+    // Adsgram fallback config
+    private adsgramBlockId: string;
     private adsgramController: any = null;
-    private isScriptLoaded: boolean = false;
 
     private constructor() {
-        this.blockId = process.env.NEXT_PUBLIC_ADSGRAM_BLOCK_ID || "";
+        this.monetagZoneId = process.env.NEXT_PUBLIC_MONETAG_ZONE_ID || "";
+        this.adsgramBlockId = process.env.NEXT_PUBLIC_ADSGRAM_BLOCK_ID || "";
     }
 
     public static getInstance(): AdManager {
@@ -31,68 +37,92 @@ export class AdManager {
     }
 
     /**
-     * Initialize the ad networks
+     * Initialize ad networks
      * Call this on app mount
      */
     public async init(): Promise<void> {
-        addLog("AdManager: Init called (Script handled by AdScript)");
+        addLog("AdManager: Initializing...");
+
+        // Initialize Monetag SDK (primary)
+        if (this.monetagZoneId) {
+            try {
+                const createAdHandler = (await import("monetag-tg-sdk")).default;
+                const zoneIdNum = parseInt(this.monetagZoneId, 10);
+                if (!isNaN(zoneIdNum)) {
+                    this.monetagHandler = createAdHandler(zoneIdNum);
+                    addLog("AdManager: Monetag initialized ✓");
+                } else {
+                    addLog("AdManager: Invalid Monetag Zone ID");
+                }
+            } catch (e) {
+                addLog(`AdManager: Monetag init failed: ${e}`);
+            }
+        } else {
+            addLog("AdManager: No Monetag Zone ID configured");
+        }
     }
 
     /**
-     * Show a rewarded video ad
+     * Show a rewarded ad
      * Returns true if user watched the ad, false otherwise
      */
     public async showAd(): Promise<boolean> {
         addLog("AdManager: showAd() requested");
 
-        try {
-            if (!this.blockId) {
-                addLog("ERR: Missing Block ID");
-                return false;
+        // Try Monetag first (primary for Telegram Mini Apps)
+        if (this.monetagHandler) {
+            try {
+                addLog("AdManager: Showing Monetag ad...");
+                await this.monetagHandler();
+                addLog("AdManager: Monetag ad completed ✓");
+                return true;
+            } catch (error: any) {
+                addLog(`AdManager: Monetag error: ${error?.message || error}`);
+                // Fall through to Adsgram fallback
             }
+        }
 
-            // Poll for Adsgram existence (in case script is still loading)
-            // Retry 20 times (10 seconds)
+        // Fallback to Adsgram (for non-Telegram or Monetag failure)
+        return this.showAdsgramFallback();
+    }
+
+    /**
+     * Adsgram fallback for when Monetag fails or user is outside Telegram
+     */
+    private async showAdsgramFallback(): Promise<boolean> {
+        addLog("AdManager: Trying Adsgram fallback...");
+
+        if (!this.adsgramBlockId) {
+            addLog("AdManager: No Adsgram Block ID configured");
+            return false;
+        }
+
+        try {
+            // Wait for Adsgram script to load
             let attempts = 0;
             while (!window.Adsgram && attempts < 20) {
-                if (attempts % 4 === 0) addLog(`AdManager: Waiting for script... (${attempts + 1}/20)`);
                 await new Promise(resolve => setTimeout(resolve, 500));
                 attempts++;
             }
 
             if (window.Adsgram) {
-                addLog("AdManager: window.Adsgram found");
                 if (!this.adsgramController) {
-                    addLog("AdManager: Init Controller");
                     this.adsgramController = window.Adsgram.init({
-                        blockId: this.blockId,
+                        blockId: this.adsgramBlockId,
                     });
                 }
 
-                addLog("AdManager: Showing Ad...");
+                addLog("AdManager: Showing Adsgram ad...");
                 await this.adsgramController.show();
-                addLog("AdManager: Ad Success!");
+                addLog("AdManager: Adsgram ad completed ✓");
                 return true;
-            } else {
-                addLog("ERR: Adsgram script timeout - not found");
-                // TODO: Monitor this error - it means the script is blocked or network failed
             }
         } catch (error: any) {
-            addLog(`AdManager Err: ${error?.message || error}`);
-            console.error("Adsgram error/skip:", error);
-            // Fallback to Monetag would go here
-            return this.showMonetagFallback();
+            addLog(`AdManager: Adsgram error: ${error?.message || error}`);
         }
 
-        return false;
-    }
-
-    private async showMonetagFallback(): Promise<boolean> {
-        console.log("Attempting Monetag fallback...");
-        // TODO: Implement Monetag interstitial or direct link
-        // For MVP, we'll return false to indicate no ad available
-        // unless falling back to direct link:
-        // window.open(process.env.NEXT_PUBLIC_MONETAG_DIRECT_LINK, "_blank");
+        addLog("AdManager: All ad sources failed");
         return false;
     }
 }
+
