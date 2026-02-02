@@ -11,7 +11,7 @@ const BOOT_SEQUENCE = [
     "CONNECTION ESTABLISHED."
 ];
 
-export default function LoadingScreen() {
+export const LoadingScreen = () => {
     const [logs, setLogs] = useState<string[]>([]);
 
     useEffect(() => {
