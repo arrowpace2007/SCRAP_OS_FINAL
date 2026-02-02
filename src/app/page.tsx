@@ -3,13 +3,17 @@
 import { useState, useEffect } from "react";
 import { BottomNav } from "@/components/BottomNav";
 import { LabSection } from "@/components/sections/LabSection";
+import { EarnSection } from "@/components/sections/EarnSection";
 import { BoostSection } from "@/components/sections/BoostSection";
+import { NetworkSection } from "@/components/sections/NetworkSection";
 import { BankSection } from "@/components/sections/BankSection";
 import { Toast } from "@/components/Toast";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { DebugConsole } from "@/components/DebugConsole";
 import { useRouter } from "next/navigation";
 import { GameState, LEVEL_CONFIG, COMPONENT_COSTS } from "@/lib/gameConfig";
+
+type TabType = "lab" | "earn" | "boost" | "network" | "bank";
 
 const INITIAL_STATE: GameState = {
     totalCoins: 0,
@@ -25,16 +29,25 @@ const INITIAL_STATE: GameState = {
     lastUpdateTime: Date.now(),
     spinWheelLastUsed: 0,
     adSkipTickets: 0,
+    // New state for monetization features
+    streak: {
+        currentDay: 0,
+        lastClaimDate: '',
+    },
+    gasFeeEnergy: 0,
+    referralCode: '',
+    referralEarnings: 0,
+    lastChestOpenTime: 0,
 };
 
 export default function Home() {
     const router = useRouter();
-    const [activeTab, setActiveTab] = useState<"lab" | "boost" | "bank">("lab");
+    const [activeTab, setActiveTab] = useState<TabType>("lab");
     const [gameState, setGameState] = useState<GameState>(INITIAL_STATE);
     const [adminTapCount, setAdminTapCount] = useState(0);
 
     // Secret Admin Access: Tap "Bank" 5 times
-    const handleTabChange = (tab: "lab" | "boost" | "bank") => {
+    const handleTabChange = (tab: TabType) => {
         if (tab === "bank" && activeTab === "bank") {
             const newCount = adminTapCount + 1;
             setAdminTapCount(newCount);
@@ -347,30 +360,122 @@ export default function Home() {
                 }
             }
 
-            // Optimistic update
-            const oldState = { ...gameState };
-            setGameState(prev => ({ ...prev, totalCoins: 0 }));
-
             const res = await fetch("/api/withdrawals/create", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-Telegram-Init-Data": initData || "dev-mode",
+                },
                 body: JSON.stringify({
-                    initData: initData || "dev_mock_data",
-                    address,
-                    amount
-                })
+                    walletAddress: address,
+                    amount: amount,
+                }),
             });
 
             if (!res.ok) {
-                // Revert if failed
-                setGameState(oldState);
                 showToast("Network Error - Try Again");
             } else {
+                // Reset gas fee after successful withdrawal request
+                setGameState(prev => ({ ...prev, gasFeeEnergy: 0 }));
                 showToast("Withdrawal Request Sent!");
             }
         } catch (e) {
             console.error(e);
             showToast("Error processing request");
+        }
+    };
+
+    // ===== NEW HANDLERS FOR MONETIZATION =====
+
+    // Streak Claim Handler
+    const STREAK_REWARDS = [10, 20, 35, 50, 75, 100, 200];
+
+    const handleClaimStreak = () => {
+        const today = new Date().toISOString().split('T')[0];
+        if (gameState.streak.lastClaimDate === today) {
+            showToast("STREAK ALREADY CLAIMED TODAY");
+            return;
+        }
+
+        setGameState(prev => {
+            // Check if streak continues or resets
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            const yesterdayStr = yesterday.toISOString().split('T')[0];
+
+            let newDay = 1;
+            if (prev.streak.lastClaimDate === yesterdayStr) {
+                // Continue streak
+                newDay = Math.min(7, prev.streak.currentDay + 1);
+            }
+
+            const reward = STREAK_REWARDS[Math.min(newDay - 1, 6)];
+
+            showToast(`DAY ${newDay} STREAK: +${reward} PTS`);
+
+            return {
+                ...prev,
+                totalCoins: prev.totalCoins + reward,
+                streak: {
+                    currentDay: newDay,
+                    lastClaimDate: today,
+                }
+            };
+        });
+    };
+
+    // Daily Chest Handler (Opens SmartLink)
+    const handleOpenChest = async () => {
+        const CHEST_COOLDOWN = 24 * 60 * 60 * 1000;
+        const timeSinceLastChest = Date.now() - (gameState.lastChestOpenTime || 0);
+
+        if (timeSinceLastChest < CHEST_COOLDOWN) {
+            showToast("CHEST ON COOLDOWN");
+            return;
+        }
+
+        // Open Monetag SmartLink (Direct Link)
+        // In production, use actual Monetag SmartLink URL
+        const smartLinkUrl = "https://monetag.com"; // Replace with actual SmartLink
+        window.open(smartLinkUrl, '_blank');
+
+        // Grant reward after opening
+        setGameState(prev => ({
+            ...prev,
+            totalCoins: prev.totalCoins + 50,
+            lastChestOpenTime: Date.now(),
+        }));
+        showToast("SECRET CHEST OPENED: +50 PTS");
+    };
+
+    // Gas Fee Generator Handler
+    const handleGenerateGasFee = async (): Promise<boolean> => {
+        if ((gameState.gasFeeEnergy || 0) >= 3) {
+            showToast("GAS ENERGY ALREADY FULL");
+            return false;
+        }
+
+        const watched = await playAdAndProceed();
+        if (watched) {
+            setGameState(prev => ({
+                ...prev,
+                gasFeeEnergy: (prev.gasFeeEnergy || 0) + 1,
+            }));
+            showToast(`GAS ENERGY: ${(gameState.gasFeeEnergy || 0) + 1}/3`);
+            return true;
+        }
+        return false;
+    };
+
+    // Referral Share Handler
+    const handleReferralShare = () => {
+        const referralCode = gameState.referralCode || 'MINER_USER';
+        const inviteLink = `https://t.me/share/url?url=https://t.me/YourBotName?start=${referralCode}&text=Join%20me%20mining%20TON!`;
+
+        if (typeof window !== 'undefined' && (window as any).Telegram?.WebApp) {
+            (window as any).Telegram.WebApp.openTelegramLink(inviteLink);
+        } else {
+            window.open(inviteLink, '_blank');
         }
     };
 
@@ -392,8 +497,6 @@ export default function Home() {
                         levelConfig={compositeConfig}
                         onCollect={handleCollect}
                         onWakeUp={handleWakeUp}
-                        onSpin={handleSpin}
-                        onBeforeSpin={playAdAndProceed}
                         onOverdrive={async () => {
                             const authorized = await playAdAndProceed();
                             if (authorized) {
@@ -409,10 +512,25 @@ export default function Home() {
                         }}
                     />
                 )}
+                {activeTab === "earn" && (
+                    <EarnSection
+                        gameState={gameState}
+                        onSpin={handleSpin}
+                        onBeforeSpin={playAdAndProceed}
+                        onClaimStreak={handleClaimStreak}
+                        onOpenChest={handleOpenChest}
+                    />
+                )}
                 {activeTab === "boost" && (
                     <BoostSection
                         gameState={gameState}
                         onUpgrade={handleUpgradeComponent}
+                    />
+                )}
+                {activeTab === "network" && (
+                    <NetworkSection
+                        gameState={gameState}
+                        onShare={handleReferralShare}
                     />
                 )}
                 {activeTab === "bank" && (
@@ -420,6 +538,7 @@ export default function Home() {
                         gameState={gameState}
                         tonPrice={5.50} // Mock price
                         onWithdraw={handleWithdraw}
+                        onGenerateGasFee={handleGenerateGasFee}
                     />
                 )}
             </div>

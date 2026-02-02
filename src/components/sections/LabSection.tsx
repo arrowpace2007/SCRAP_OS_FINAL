@@ -3,7 +3,6 @@
 import { FC, useState } from "react";
 import { GameState } from "@/lib/gameConfig";
 import { CoreUnit } from "@/components/CoreUnit";
-import { ProbabilityModule } from "@/components/ProbabilityModule";
 import { HowToPlayModal } from "@/components/HowToPlayModal";
 import { IconBattery, IconGraph, IconStorage } from "@/components/Icons";
 import { ClaimModal } from "@/components/ClaimModal";
@@ -13,8 +12,6 @@ interface LabSectionProps {
     levelConfig: { coinRate: number; capacity: number; wakeTime: number };
     onCollect: (multiplier: number) => void;
     onWakeUp: (method: "ad" | "coins") => void;
-    onSpin: (reward: { type: "coins" | "wakeup"; amount?: number }) => void;
-    onBeforeSpin?: () => Promise<boolean>;
     onOverdrive?: () => Promise<boolean>;
 }
 
@@ -23,21 +20,11 @@ export const LabSection: FC<LabSectionProps> = ({
     levelConfig,
     onCollect,
     onWakeUp,
-    onSpin,
-    onBeforeSpin,
     onOverdrive,
 }) => {
     const [showWakeModal, setShowWakeModal] = useState(false);
     const [showHowToPlay, setShowHowToPlay] = useState(false);
     const [showClaimModal, setShowClaimModal] = useState(false);
-    const SPIN_COOLDOWN = 3 * 60;
-
-    const spinCooldownRemaining = Math.max(
-        0,
-        SPIN_COOLDOWN - (Date.now() - gameState.spinWheelLastUsed) / 1000
-    );
-    const canSpin = spinCooldownRemaining <= 0;
-
     const formatTime = (seconds: number) => {
         const mins = Math.floor(seconds / 60);
         const secs = Math.floor(seconds % 60);
@@ -178,16 +165,6 @@ export const LabSection: FC<LabSectionProps> = ({
 
             {/* How to Play Modal */}
             <HowToPlayModal isOpen={showHowToPlay} onClose={() => setShowHowToPlay(false)} />
-
-            {/* Probability Module Panel */}
-            <div className="panel">
-                <ProbabilityModule
-                    onSpin={onSpin}
-                    canSpin={canSpin}
-                    cooldownRemaining={spinCooldownRemaining}
-                    onBeforeSpin={onBeforeSpin}
-                />
-            </div>
 
             <ClaimModal
                 isOpen={showClaimModal}

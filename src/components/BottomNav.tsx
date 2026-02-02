@@ -2,21 +2,36 @@
 
 import { FC } from "react";
 
+type TabType = "lab" | "earn" | "boost" | "network" | "bank";
+
 interface BottomNavProps {
-    activeTab: "lab" | "boost" | "bank";
-    onTabChange: (tab: "lab" | "boost" | "bank") => void;
+    activeTab: TabType;
+    onTabChange: (tab: TabType) => void;
 }
 
-// Simple SVG Icons
+// SVG Icons
 const IconLab = () => (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
         <path d="M9 3H15V5H9V3ZM9 7H15V11L19 17V19H5V17L9 11V7Z" />
     </svg>
 );
 
+const IconEarn = () => (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
+        <path d="M12 6l-4 8h3v4l4-8h-3z" />
+    </svg>
+);
+
 const IconBoost = () => (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
         <path d="M13 2L3 14H12L11 22L21 10H12L13 2Z" />
+    </svg>
+);
+
+const IconNetwork = () => (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
     </svg>
 );
 
@@ -38,11 +53,27 @@ export const BottomNav: FC<BottomNavProps> = ({ activeTab, onTabChange }) => {
             </button>
 
             <button
+                className={`nav-item ${activeTab === "earn" ? "active" : ""}`}
+                onClick={() => onTabChange("earn")}
+            >
+                <IconEarn />
+                <span>EARN</span>
+            </button>
+
+            <button
                 className={`nav-item ${activeTab === "boost" ? "active" : ""}`}
                 onClick={() => onTabChange("boost")}
             >
                 <IconBoost />
                 <span>BOOST</span>
+            </button>
+
+            <button
+                className={`nav-item ${activeTab === "network" ? "active" : ""}`}
+                onClick={() => onTabChange("network")}
+            >
+                <IconNetwork />
+                <span>NETWORK</span>
             </button>
 
             <button
@@ -54,11 +85,11 @@ export const BottomNav: FC<BottomNavProps> = ({ activeTab, onTabChange }) => {
             </button>
 
             <style jsx>{`
-         /* Using global styles but forcing icon alignment */
-         .nav-item {
-            gap: 8px;
-         }
-      `}</style>
+                .nav-item {
+                    gap: 4px;
+                    font-size: 0.6rem;
+                }
+            `}</style>
         </nav>
     );
 };

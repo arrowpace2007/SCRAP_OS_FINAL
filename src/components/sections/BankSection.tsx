@@ -9,6 +9,7 @@ interface BankSectionProps {
     gameState: GameState;
     tonPrice: number;
     onWithdraw: (address: string, amount: number) => void;
+    onGenerateGasFee: () => Promise<boolean>; // Returns true if gas generated successfully
 }
 
 // Icons
@@ -40,7 +41,7 @@ interface HistoryItem {
     createdAt: number;
 }
 
-export const BankSection: FC<BankSectionProps> = ({ gameState, tonPrice, onWithdraw }) => {
+export const BankSection: FC<BankSectionProps> = ({ gameState, tonPrice, onWithdraw, onGenerateGasFee }) => {
     const [tonConnectUI] = useTonConnectUI();
     const wallet = useTonWallet();
     const [isWithdrawing, setIsWithdrawing] = useState(false);
@@ -180,8 +181,41 @@ export const BankSection: FC<BankSectionProps> = ({ gameState, tonPrice, onWithd
                 </div>
             </div>
 
-            {/* 4. Withdrawal Switch */}
-            <div className={`switch-panel ${canWithdraw ? 'ready' : 'locked'}`}>
+            {/* 4. GAS FEE SIMULATOR - Required for withdrawal */}
+            <div className="gas-fee-panel">
+                <div className="gf-header">
+                    <span>TRANSMISSION ENERGY (GAS FEE)</span>
+                    <span className="gf-counter">{gameState.gasFeeEnergy || 0}/3</span>
+                </div>
+
+                <div className="gf-progress">
+                    {[0, 1, 2].map(i => (
+                        <div
+                            key={i}
+                            className={`gf-segment ${(gameState.gasFeeEnergy || 0) > i ? 'filled' : ''}`}
+                        />
+                    ))}
+                </div>
+
+                <p className="gf-desc">
+                    Generate energy to process blockchain transaction
+                </p>
+
+                <button
+                    className={`btn btn-full ${(gameState.gasFeeEnergy || 0) < 3 ? 'btn-action' : 'btn-disabled'}`}
+                    onClick={onGenerateGasFee}
+                    disabled={(gameState.gasFeeEnergy || 0) >= 3}
+                    style={(gameState.gasFeeEnergy || 0) < 3 ? { background: '#457B9D', color: '#F5F0E6' } : {}}
+                >
+                    {(gameState.gasFeeEnergy || 0) >= 3
+                        ? 'ENERGY READY ✓'
+                        : `GENERATE ENERGY (WATCH AD ${(gameState.gasFeeEnergy || 0) + 1}/3)`
+                    }
+                </button>
+            </div>
+
+            {/* 5. Withdrawal Switch */}
+            <div className={`switch-panel ${canWithdraw && (gameState.gasFeeEnergy || 0) >= 3 ? 'ready' : 'locked'}`}>
                 <div className="switch-header">
                     <span>OUTBOUND TRANSFER</span>
                     <span className="font-mono">{progress.toFixed(2)}% CHARGED</span>
@@ -191,8 +225,22 @@ export const BankSection: FC<BankSectionProps> = ({ gameState, tonPrice, onWithd
                     <div className="progress-bar" style={{ width: `${progress}%` }}></div>
                 </div>
 
-                <button className="btn-withdraw" disabled={!canWithdraw || isWithdrawing} onClick={handleWithdraw}>
-                    {isWithdrawing ? "PROCESSING..." : (canWithdraw ? "EXECUTE WITHDRAWAL" : `REQ: ${MINIMUM_WITHDRAWAL.toLocaleString()} PTS`)}
+                {(gameState.gasFeeEnergy || 0) < 3 && (
+                    <p className="gas-warning">⚡ Generate Gas Fee Energy First</p>
+                )}
+
+                <button
+                    className="btn-withdraw"
+                    disabled={!canWithdraw || isWithdrawing || (gameState.gasFeeEnergy || 0) < 3}
+                    onClick={handleWithdraw}
+                >
+                    {isWithdrawing
+                        ? "PROCESSING..."
+                        : ((gameState.gasFeeEnergy || 0) < 3
+                            ? "NEED GAS ENERGY"
+                            : (canWithdraw ? "EXECUTE WITHDRAWAL" : `REQ: ${MINIMUM_WITHDRAWAL.toLocaleString()} PTS`)
+                        )
+                    }
                 </button>
             </div>
 
@@ -258,7 +306,17 @@ export const BankSection: FC<BankSectionProps> = ({ gameState, tonPrice, onWithd
                 .pc-content { display: flex; flex: 1; justify-content: space-between; align-items: center; }
                 .pc-title { font-family: var(--font-header); font-size: 1.2rem; font-weight: 900; line-height: 1; margin-bottom: 4px; }
                 .pc-reward { font-family: var(--font-mono); font-size: 0.8rem; background: #1D1D1D; color: #F5F0E6; padding: 2px 6px; }
-                .btn-icon-square { width: 40px; height: 40px; background: #F5F0E6; border: 2px solid #1D1D1D; display: flex; align-items: center; justify-content: center; color: #1D1D1D; }
+                .btn-icon-square { width: 40px; height: 40px; background: #F5F0E6; border: 2px solid #1D1D1D; display: flex; align-items: center; justify-content: center; color: #1D1D1D; cursor: pointer; }
+
+                /* GAS FEE PANEL */
+                .gas-fee-panel { border: 3px solid #457B9D; background: #F5F0E6; padding: 16px; }
+                .gf-header { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-tech); font-size: 0.65rem; font-weight: 700; margin-bottom: 12px; letter-spacing: 1px; }
+                .gf-counter { background: #457B9D; color: #F5F0E6; padding: 4px 8px; font-weight: 900; }
+                .gf-progress { display: flex; gap: 8px; margin-bottom: 12px; }
+                .gf-segment { flex: 1; height: 24px; background: #E5E5E5; border: 2px solid #1D1D1D; }
+                .gf-segment.filled { background: #457B9D; }
+                .gf-desc { font-size: 0.7rem; color: #666; margin-bottom: 12px; text-align: center; }
+                .gas-warning { font-size: 0.7rem; color: #E63946; text-align: center; margin-bottom: 12px; font-weight: 700; }
 
                 .switch-panel { border: 2px solid #1D1D1D; padding: 16px; background: #F5F0E6; }
                 .switch-header { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 700; margin-bottom: 12px; text-transform: uppercase; }

@@ -29,4 +29,21 @@ export interface GameState {
     spinWheelLastUsed: number;
     overdriveEndTime?: number; // Timestamp when overdrive expires
     adSkipTickets: number;     // Number of Ad Skip Tickets owned
+
+    // Streak System
+    streak: {
+        currentDay: number;      // 1-7 (resets after 7)
+        lastClaimDate: string;   // ISO date string "YYYY-MM-DD"
+    };
+
+    // Gas Fee for Withdrawals
+    gasFeeEnergy: number;        // 0-3 ads watched
+
+    // Referral System
+    referralCode: string;        // User's referral code
+    referralEarnings: number;    // Total earned from referrals
+
+    // Daily Chest
+    lastChestOpenTime: number;   // Timestamp of last chest open
 }
+
