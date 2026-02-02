@@ -22,43 +22,53 @@ export const LabSection: FC<LabSectionProps> = ({
     onWakeUp,
     onOverdrive,
 }) => {
-    const [showWakeModal, setShowWakeModal] = useState(false);
     const [showHowToPlay, setShowHowToPlay] = useState(false);
     const [showClaimModal, setShowClaimModal] = useState(false);
-    const formatTime = (seconds: number) => {
-        const mins = Math.floor(seconds / 60);
-        const secs = Math.floor(seconds % 60);
-        return `${mins}:${secs.toString().padStart(2, "0")}`;
-    };
 
     return (
         <div className="lab-section">
-            {/* Portfolio Header */}
+            {/* Header & Balance */}
             <div className="portfolio-header">
-                <h1 className="logo-text">TON MINER</h1>
+                <div>
+                    <h1 className="logo-text">SCRAP.OS</h1>
+                    <span className="version-tag">SYSTEM V.1.0</span>
+                </div>
                 <div className="balance-display">
-                    <span className="balance-label">PORTFOLIO BALANCE</span>
+                    <span className="balance-label">OPERATOR BALANCE</span>
                     <div className="balance-value">
                         {gameState.totalCoins.toFixed(2)} <span className="currency-tag">PTS</span>
                     </div>
                 </div>
             </div>
 
-            {/* Stats Bar - NEW */}
+            {/* Server Restoration Bar - GLOBAL GOAL */}
+            <div className="restoration-container">
+                <div className="restoration-header">
+                    <span className="res-label">SERVER RESTORATION</span>
+                    <span className="res-val">42%</span>
+                </div>
+                <div className="res-track">
+                    <div className="res-fill" style={{ width: '42%' }}>
+                        <div className="res-glitch"></div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Stats Bar - RENAMED */}
             <div className="stats-bar">
                 <div className="stat-item">
                     <span className="stat-icon"><IconBattery size={24} /></span>
-                    <span className="stat-label">BATTERY</span>
+                    <span className="stat-label">POWER CELL</span>
                     <span className="stat-value">{gameState.isAwake ? `${(gameState.wakeTimeRemaining / 60).toFixed(0)}m` : "0m"}</span>
                 </div>
                 <div className="stat-item">
                     <span className="stat-icon"><IconGraph size={24} /></span>
-                    <span className="stat-label">SPEED</span>
+                    <span className="stat-label">OVERCLOCK</span>
                     <span className="stat-value">{levelConfig.coinRate}/S</span>
                 </div>
                 <div className="stat-item">
                     <span className="stat-icon"><IconStorage size={24} /></span>
-                    <span className="stat-label">STORAGE</span>
+                    <span className="stat-label">BUFFER</span>
                     <span className="stat-value">{levelConfig.capacity}</span>
                 </div>
                 <button className="help-btn" onClick={() => setShowHowToPlay(true)}>?</button>
@@ -71,15 +81,15 @@ export const LabSection: FC<LabSectionProps> = ({
                         <span className="label">SYSTEM STATUS</span>
                         <div className="value-row">
                             <span className={`status-dot ${gameState.isAwake ? "online" : "offline"}`}></span>
-                            <span className="value">{gameState.isAwake ? "OPERATIONAL" : "OFFLINE"}</span>
+                            <span className="value">{gameState.isAwake ? "ONLINE" : "OFFLINE"}</span>
                         </div>
                     </div>
                     <div className="header-group right">
-                        <span className="label">BATTERY LIFE</span>
+                        <span className="label">POWER STATUS</span>
                         <div className="value-row">
                             <IconBattery size={16} />
                             <span className="value font-mono">
-                                {gameState.isAwake ? `${(gameState.wakeTimeRemaining / 60).toFixed(1)} MIN` : "DEPLETED"}
+                                {gameState.isAwake ? `${(gameState.wakeTimeRemaining / 60).toFixed(1)} MIN` : "DRAINED"}
                             </span>
                         </div>
                     </div>
@@ -95,7 +105,7 @@ export const LabSection: FC<LabSectionProps> = ({
                 />
 
                 <div className="extraction-meta mt-2 flex justify-between text-xs font-mono text-gray-500">
-                    <span>STORAGE: {gameState.currentCoins.toFixed(2)}/{levelConfig.capacity.toFixed(2)} PTS</span>
+                    <span>BUFFER: {gameState.currentCoins.toFixed(2)}/{levelConfig.capacity.toFixed(2)} PTS</span>
                     <span>{Math.floor((gameState.currentCoins / levelConfig.capacity) * 100)}%</span>
                 </div>
             </div>
@@ -105,7 +115,7 @@ export const LabSection: FC<LabSectionProps> = ({
                 {gameState.isAwake ? (
                     <div className="operation-controls">
                         <div className="flex justify-between items-end mb-2">
-                            <h3 className="text-xl">MINING IN PROGRESS</h3>
+                            <h3 className="text-xl">MINING PROTOCOL ACTIVE</h3>
                             <span className="font-mono text-sm">{gameState.currentCoins.toFixed(3)} PTS</span>
                         </div>
                         <button
@@ -113,7 +123,7 @@ export const LabSection: FC<LabSectionProps> = ({
                             onClick={() => setShowClaimModal(true)}
                             disabled={gameState.currentCoins <= 0}
                         >
-                            COLLECT TO WALLET
+                            TRANSFER TO WALLET
                         </button>
 
                         {/* Overdrive Button */}
@@ -138,7 +148,7 @@ export const LabSection: FC<LabSectionProps> = ({
                 ) : (
                     <div className="energy-depleted">
                         <div className="alert-header">
-                            <h2 className="header-alert">BATTERY DEPLETED</h2>
+                            <h2 className="header-alert">POWER CELL DRAINED</h2>
                             <p className="sub-alert">SYSTEM OFFLINE • RECHARGE REQUIRED</p>
                         </div>
 
@@ -186,8 +196,8 @@ export const LabSection: FC<LabSectionProps> = ({
         .portfolio-header {
           display: flex;
           justify-content: space-between;
-          align-items: flex-end;
-          margin-bottom: 8px;
+          align-items: flex-start;
+          margin-bottom: 4px;
           border-bottom: 3px solid #1D1D1D;
           padding-bottom: 12px;
         }
@@ -196,7 +206,15 @@ export const LabSection: FC<LabSectionProps> = ({
           font-family: var(--font-header);
           font-weight: 900;
           font-style: italic;
-          font-size: 1.5rem;
+          font-size: 1.8rem;
+          line-height: 1;
+        }
+        
+        .version-tag {
+            font-size: 0.6rem;
+            font-weight: 700;
+            color: #E76F51;
+            letter-spacing: 1px;
         }
 
         .balance-display {
@@ -224,6 +242,52 @@ export const LabSection: FC<LabSectionProps> = ({
           color: white;
           padding: 2px 4px;
           vertical-align: middle;
+        }
+
+        /* Server Restoration Bar */
+        .restoration-container {
+            background: #EBE6DA;
+            border: 2px solid #1D1D1D;
+            padding: 8px;
+            border-radius: 4px;
+            margin-top: -8px;
+            margin-bottom: 8px;
+        }
+        
+        .restoration-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+            font-size: 0.65rem;
+            font-weight: 800;
+            color: #555;
+            letter-spacing: 0.5px;
+        }
+        
+        .res-track {
+            height: 12px;
+            background: #D6CFC0;
+            border: 1px solid #999;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .res-fill {
+            height: 100%;
+            background: #E76F51;
+            position: relative;
+        }
+        
+        .res-glitch {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
         }
 
         .status-indicator {

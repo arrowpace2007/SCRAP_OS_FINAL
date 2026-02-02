@@ -5,8 +5,8 @@ import { Providers } from "./providers";
 import { AdScript } from "@/components/AdScript";
 
 export const metadata: Metadata = {
-    title: "TON Miner - Earn & Collect",
-    description: "Collect coins and earn TON cryptocurrency in this Telegram mini game",
+    title: "SCRAP.OS // REBOOT FUTURE",
+    description: "Initialize system. Restore logic. Earn rewards.",
 };
 
 export const viewport: Viewport = {
@@ -43,4 +43,3 @@ export default function RootLayout({
         </html>
     );
 }
-

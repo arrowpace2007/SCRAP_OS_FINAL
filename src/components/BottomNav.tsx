@@ -9,23 +9,24 @@ interface BottomNavProps {
     onTabChange: (tab: TabType) => void;
 }
 
-// SVG Icons
-const IconLab = () => (
+// SVG Icons (Reused but contextually different)
+const IconTerminal = () => (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M9 3H15V5H9V3ZM9 7H15V11L19 17V19H5V17L9 11V7Z" />
+        <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h16v12zM0 0h24v24H0z" fill="none" />
+        <path d="M12 10l-2-2-6 6 1.41 1.41L10 10.83l2 2 2-2 2 2 1.41-1.41L12 8z" opacity="0" />
+        <path d="M6.41 15.41L10 11.83l2 2 2-2 2 2 1.41-1.41L12 10l-2-2-5 5z" />
     </svg>
 );
 
-const IconEarn = () => (
+const IconSupply = () => (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" />
-        <path d="M12 6l-4 8h3v4l4-8h-3z" />
+        <path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
     </svg>
 );
 
-const IconBoost = () => (
+const IconModules = () => (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M13 2L3 14H12L11 22L21 10H12L13 2Z" />
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
     </svg>
 );
 
@@ -35,9 +36,9 @@ const IconNetwork = () => (
     </svg>
 );
 
-const IconBank = () => (
+const IconVault = () => (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M2 20H22V22H2V20ZM4 12H6V19H4V12ZM9 12H11V19H9V12ZM13 12H15V19H13V12ZM19 12H21V19H19V12ZM12 2L2 7V9H22V7L12 2Z" />
+        <path d="M22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6zm-2 0l-8 5-8-5h16zm0 12H4V8l8 5 8-5v10z" />
     </svg>
 );
 
@@ -48,24 +49,24 @@ export const BottomNav: FC<BottomNavProps> = ({ activeTab, onTabChange }) => {
                 className={`nav-item ${activeTab === "lab" ? "active" : ""}`}
                 onClick={() => onTabChange("lab")}
             >
-                <IconLab />
-                {activeTab === "lab" && <span>LAB</span>}
+                <IconTerminal />
+                {activeTab === "lab" && <span>TERMINAL</span>}
             </button>
 
             <button
                 className={`nav-item ${activeTab === "earn" ? "active" : ""}`}
                 onClick={() => onTabChange("earn")}
             >
-                <IconEarn />
-                {activeTab === "earn" && <span>EARN</span>}
+                <IconSupply />
+                {activeTab === "earn" && <span>SUPPLY</span>}
             </button>
 
             <button
                 className={`nav-item ${activeTab === "boost" ? "active" : ""}`}
                 onClick={() => onTabChange("boost")}
             >
-                <IconBoost />
-                {activeTab === "boost" && <span>BOOST</span>}
+                <IconModules />
+                {activeTab === "boost" && <span>MODULES</span>}
             </button>
 
             <button
@@ -80,23 +81,22 @@ export const BottomNav: FC<BottomNavProps> = ({ activeTab, onTabChange }) => {
                 className={`nav-item ${activeTab === "bank" ? "active" : ""}`}
                 onClick={() => onTabChange("bank")}
             >
-                <IconBank />
-                {activeTab === "bank" && <span>BANK</span>}
+                <IconVault />
+                {activeTab === "bank" && <span>VAULT</span>}
             </button>
             <style jsx>{`
                 .nav-item {
                     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-                    min-width: 32px; /* Reduced min-width to allow more space for active tab */
+                    min-width: 32px;
                     border: none;
                     background: transparent;
                     color: #8B8B8B;
                     display: flex;
                     align-items: center;
                     justify-content: center;
-                    padding: 8px 4px; /* Reduced side padding */
+                    padding: 8px 4px;
                     cursor: pointer;
                     outline: none;
-                    -webkit-tap-highlight-color: transparent;
                 }
                 .nav-item:hover {
                     color: #1D1D1D;
@@ -104,26 +104,21 @@ export const BottomNav: FC<BottomNavProps> = ({ activeTab, onTabChange }) => {
                     border-radius: 12px;
                 }
                 .nav-item.active {
-                    flex-grow: 3; /* Increased growth factor */
+                    flex-grow: 2.5;
                     background: #1D1D1D;
                     color: #F5F0E6;
                     border-radius: 12px;
-                    padding: 8px 12px; /* Ensure padding for text */
+                    padding: 8px 12px;
                     box-shadow: 0 4px 10px rgba(0,0,0,0.15);
                 }
-                :global(.nav-item.active svg) {
-                    min-width: 18px; /* Slightly smaller strict min-width if needed */
-                    min-height: 18px;
-                    flex-shrink: 0;
-                }
                 .nav-item span {
-                    font-size: 0.65rem; /* Slightly smaller font */
+                    font-size: 0.6rem;
                     font-weight: 800;
-                    letter-spacing: -0.5px; /* Tighten text */
+                    letter-spacing: 0.5px;
                     margin-left: 6px;
                     white-space: nowrap;
                     overflow: hidden;
-                    text-overflow: clip; /* Try to show full text even if tight */
+                    text-transform: uppercase;
                     animation: fadeIn 0.3s ease;
                 }
                 @keyframes fadeIn {

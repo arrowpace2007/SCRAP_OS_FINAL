@@ -2,60 +2,60 @@
 
 import { useEffect, useState } from "react";
 
-export const LoadingScreen = () => {
-    const [dots, setDots] = useState("");
+const BOOT_SEQUENCE = [
+    "SYSTEM ALERT: REBOOT SEQUENCE INITIATED...",
+    "LOADING ASSETS...",
+    "VERIFYING USER HASH...",
+    "CONNECTING TO SCRAP.OS MAIN FRAME...",
+    "ESTABLISHING SECURE LINK...",
+    "CONNECTION ESTABLISHED."
+];
+
+export default function LoadingScreen() {
+    const [logs, setLogs] = useState<string[]>([]);
 
     useEffect(() => {
+        let currentIndex = 0;
         const interval = setInterval(() => {
-            setDots((prev) => (prev.length >= 3 ? "" : prev + "."));
-        }, 500);
+            if (currentIndex < BOOT_SEQUENCE.length) {
+                setLogs(prev => [...prev, BOOT_SEQUENCE[currentIndex]]);
+                currentIndex++;
+            } else {
+                clearInterval(interval);
+            }
+        }, 400); // Add a line every 400ms
+
         return () => clearInterval(interval);
     }, []);
 
     return (
-        <div className="loading-screen">
-            <div className="terminal-loader">
-                <span className="text">LOADING{dots}</span>
-                <span className="cursor">_</span>
+        <div className="fixed inset-0 bg-[#F5F0E6] z-50 flex flex-col items-start justify-center p-8 font-mono">
+            <div className="w-full max-w-md mx-auto">
+                <div className="mb-6 border-b-2 border-[#1D1D1D] pb-2">
+                    <h1 className="text-2xl font-black text-[#1D1D1D] tracking-tighter">SCRAP.OS</h1>
+                    <p className="text-xs font-bold text-[#E76F51]">SYSTEM BOOT // V.1.0</p>
+                </div>
+
+                <div className="flex flex-col gap-2 font-bold text-sm text-[#1D1D1D] opacity-90">
+                    {logs.map((log, i) => (
+                        <div key={i} className="animate-fade-in">
+                            <span className="mr-2 text-[#2A9D8F]">{">"}</span>
+                            {log}
+                        </div>
+                    ))}
+                    <div className="animate-pulse text-[#E76F51]">_</div>
+                </div>
             </div>
 
             <style jsx>{`
-                .loading-screen {
-                    position: fixed;
-                    inset: 0;
-                    background: #F5F0E6;
-                    color: #1D1D1D;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    z-index: 9999;
+                @keyframes fadeIn {
+                    from { opacity: 0; transform: translateY(2px); }
+                    to { opacity: 1; transform: translateY(0); }
                 }
-
-                .terminal-loader {
-                    font-family: 'Share Tech Mono', monospace;
-                    font-size: 2rem;
-                    font-weight: 700;
-                    letter-spacing: 2px;
-                    display: flex;
-                    align-items: center;
-                }
-
-                .text {
-                    display: inline-block;
-                    min-width: 160px; /* Prevent jitter */
-                }
-
-                .cursor {
-                    animation: blink 1s step-end infinite;
-                    color: #E63946;
-                    margin-left: 4px;
-                }
-
-                @keyframes blink {
-                    0%, 100% { opacity: 1; }
-                    50% { opacity: 0; }
+                .animate-fade-in {
+                    animation: fadeIn 0.1s ease-out forwards;
                 }
             `}</style>
         </div>
     );
-};
+}
