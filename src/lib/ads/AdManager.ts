@@ -43,23 +43,41 @@ export class AdManager {
     public async init(): Promise<void> {
         addLog("AdManager: Initializing...");
 
-        // Initialize Monetag SDK (primary)
+        // SSR safety check
+        if (typeof window === "undefined") {
+            addLog("AdManager: Skipping - server-side");
+            return;
+        }
+
+        // Initialize Monetag SDK (primary) - defer actual handler creation
         if (this.monetagZoneId) {
-            try {
-                const createAdHandler = (await import("monetag-tg-sdk")).default;
-                const zoneIdNum = parseInt(this.monetagZoneId, 10);
-                if (!isNaN(zoneIdNum)) {
-                    this.monetagHandler = createAdHandler(zoneIdNum);
-                    addLog("AdManager: Monetag initialized ✓");
-                } else {
-                    addLog("AdManager: Invalid Monetag Zone ID");
-                }
-            } catch (e) {
-                addLog(`AdManager: Monetag init failed: ${e}`);
-            }
+            addLog(`AdManager: Monetag Zone ID configured: ${this.monetagZoneId}`);
+            // Don't create handler here - do it lazily in showAd to avoid blocking
         } else {
             addLog("AdManager: No Monetag Zone ID configured");
         }
+    }
+
+    /**
+     * Lazy initialization of Monetag handler
+     */
+    private async initMonetag(): Promise<boolean> {
+        if (this.monetagHandler) return true;
+        if (!this.monetagZoneId) return false;
+
+        try {
+            addLog("AdManager: Loading Monetag SDK...");
+            const createAdHandler = (await import("monetag-tg-sdk")).default;
+            const zoneIdNum = parseInt(this.monetagZoneId, 10);
+            if (!isNaN(zoneIdNum)) {
+                this.monetagHandler = createAdHandler(zoneIdNum);
+                addLog("AdManager: Monetag handler created ✓");
+                return true;
+            }
+        } catch (e: any) {
+            addLog(`AdManager: Monetag init failed: ${e?.message || e}`);
+        }
+        return false;
     }
 
     /**
@@ -70,6 +88,11 @@ export class AdManager {
         addLog("AdManager: showAd() requested");
 
         // Try Monetag first (primary for Telegram Mini Apps)
+        // Lazy init the handler if needed
+        if (this.monetagZoneId && !this.monetagHandler) {
+            await this.initMonetag();
+        }
+
         if (this.monetagHandler) {
             try {
                 addLog("AdManager: Showing Monetag ad...");
