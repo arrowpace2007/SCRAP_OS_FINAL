@@ -101,34 +101,52 @@ export const LabSection: FC<LabSectionProps> = ({
             <div className={`panel ${gameState.isAwake ? "panel-active" : "panel-alert"}`}>
                 {gameState.isAwake ? (
                     <div className="operation-controls">
-                        <div className="flex justify-between items-end mb-2">
-                            <h3 className="text-xl">MINING PROTOCOL ACTIVE</h3>
-                            <span className="font-mono text-sm">{gameState.currentCoins.toFixed(3)} PTS</span>
+                        <div className="protocol-header">
+                            <h3 className="protocol-title">
+                                <span className="blink-dot"></span>
+                                PROTOCOL: MINING
+                            </h3>
+                            <div className="protocol-stats">
+                                <span className="stat-label">OUTPUT</span>
+                                <span className="stat-val font-mono">{(levelConfig.coinRate * (gameState.overdriveEndTime && gameState.overdriveEndTime > Date.now() ? 2 : 1)).toFixed(3)}/S</span>
+                            </div>
                         </div>
+
+                        <div className="protocol-display">
+                            <span className="display-label">ACCUMULATED RESOURCES</span>
+                            <div className="display-value">
+                                {gameState.currentCoins.toFixed(3)} <span className="unit">PTS</span>
+                            </div>
+                        </div>
+
                         <button
-                            className="btn btn-primary btn-full"
+                            className="btn-hazard"
                             onClick={() => setShowClaimModal(true)}
                             disabled={gameState.currentCoins <= 0}
                         >
-                            TRANSFER TO WALLET
+                            <div className="hazard-stripes"></div>
+                            <span className="btn-content">INITIATE TRANSFER</span>
                         </button>
 
-                        {/* Overdrive Button */}
+                        {/* Overdrive Module */}
                         {onOverdrive && (!gameState.overdriveEndTime || gameState.overdriveEndTime <= Date.now()) && (
                             <button
-                                className="btn btn-action mt-2"
-                                style={{ background: '#1D1D1D', color: '#00FFFF', border: '1px solid #00FFFF' }}
+                                className="btn-overdrive"
                                 onClick={onOverdrive}
                             >
                                 <span className="action-icon">🚀</span>
-                                <span className="action-text">ACTIVATE OVERDRIVE (2X SPEED)</span>
+                                <div className="overdrive-text">
+                                    <span className="main">ENGAGE OVERDRIVE</span>
+                                    <span className="sub">BOOST OUTPUT 2X</span>
+                                </div>
                             </button>
                         )}
 
                         {/* Active Overdrive Timer */}
                         {gameState.overdriveEndTime && gameState.overdriveEndTime > Date.now() && (
-                            <div className="mt-2 text-center font-mono text-xs text-[#00FFFF]">
-                                OVERDRIVE ACTIVE: {((gameState.overdriveEndTime - Date.now()) / 1000 / 60).toFixed(0)}M REMAINING
+                            <div className="overdrive-active-display">
+                                <span className="blink">⚡ OVERDRIVE ENGAGED ⚡</span>
+                                <span className="timer font-mono">{((gameState.overdriveEndTime - Date.now()) / 1000 / 60).toFixed(0)}M REMAINING</span>
                             </div>
                         )}
                     </div>
@@ -376,6 +394,189 @@ export const LabSection: FC<LabSectionProps> = ({
             0% { opacity: 1; }
             50% { opacity: 0.5; }
             100% { opacity: 1; }
+        }
+
+        /* --- New Mining Protocol Styles --- */
+        .operation-controls {
+            padding: 4px;
+        }
+
+        .protocol-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #1D1D1D;
+        }
+
+        .protocol-title {
+            font-family: var(--font-tech);
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #1D1D1D;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            letter-spacing: 1px;
+        }
+
+        .blink-dot {
+            width: 6px;
+            height: 6px;
+            background: #2A9D8F;
+            border-radius: 50%;
+            animation: pulse-green 1s infinite;
+        }
+
+        .protocol-stats {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.5rem;
+            color: #888;
+            font-weight: 700;
+        }
+        
+        .stat-val {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #1D1D1D;
+        }
+
+        .protocol-display {
+            background: #D6CFC0;
+            border: 2px inset #FFF;
+            padding: 8px;
+            margin-bottom: 12px;
+            font-family: var(--font-mono);
+        }
+
+        .display-label {
+            display: block;
+            font-size: 0.55rem;
+            color: #555;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .display-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1D1D1D;
+        }
+
+        .unit {
+            font-size: 0.8rem;
+            opacity: 0.6;
+        }
+
+        .btn-hazard {
+            width: 100%;
+            position: relative;
+            background: #E63946;
+            color: #FFF;
+            border: 3px solid #1D1D1D;
+            height: 56px;
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: 4px 4px 0 #1D1D1D;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .btn-hazard:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 #1D1D1D;
+        }
+
+        .btn-hazard:disabled {
+            background: #555;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .hazard-stripes {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: repeating-linear-gradient(
+                45deg,
+                rgba(0,0,0,0.1),
+                rgba(0,0,0,0.1) 10px,
+                transparent 10px,
+                transparent 20px
+            );
+        }
+
+        .btn-content {
+            position: relative;
+            font-family: var(--font-header);
+            font-weight: 900;
+            font-size: 1.1rem;
+            z-index: 1;
+            letter-spacing: 1px;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+        }
+
+        .btn-overdrive {
+            margin-top: 12px;
+            width: 100%;
+            background: #1D1D1D;
+            border: 2px solid #00FFFF;
+            color: #00FFFF;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-overdrive::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 255, 255, 0.05);
+        }
+
+        .overdrive-text {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            text-align: left;
+        }
+
+        .overdrive-text .main {
+            font-weight: 900;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        .overdrive-text .sub {
+            font-size: 0.6rem;
+            opacity: 0.8;
+        }
+
+        .overdrive-active-display {
+            margin-top: 8px;
+            text-align: center;
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid #00FFFF;
+            padding: 4px;
+            color: #00FFFF;
+            font-size: 0.7rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .timer {
+            font-weight: 700;
         }
       `}</style>
         </div>
