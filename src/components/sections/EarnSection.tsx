@@ -1,7 +1,7 @@
 "use client";
 
 import { FC, useState } from "react";
-import { GameState, LEVEL_CONFIG } from "@/lib/gameConfig";
+import { GameState, LEVEL_CONFIG, STREAK_REWARDS_30 } from "@/lib/gameConfig";
 import { ProbabilityModule } from "@/components/ProbabilityModule";
 import { IconTicket } from "@/components/Icons";
 
@@ -12,9 +12,6 @@ interface EarnSectionProps {
     onClaimStreak: () => void;
     onOpenChest: () => void;
 }
-
-// Streak Rewards Configuration
-const STREAK_REWARDS = [10, 20, 35, 50, 75, 100, 200];
 
 export const EarnSection: FC<EarnSectionProps> = ({
     gameState,
@@ -32,12 +29,20 @@ export const EarnSection: FC<EarnSectionProps> = ({
     );
     const canSpin = spinCooldownRemaining <= 0;
 
-    // Streak Logic - with null safety for existing users
+    // Streak Logic - 30 days with null safety
     const today = new Date().toISOString().split('T')[0];
     const streak = gameState.streak || { currentDay: 0, lastClaimDate: '' };
     const canClaimStreak = streak.lastClaimDate !== today;
     const currentStreakDay = streak.currentDay || 0;
-    const nextReward = STREAK_REWARDS[Math.min(currentStreakDay, 6)];
+
+    // Calculate current week (1-5)
+    const currentWeek = Math.floor(currentStreakDay / 7);
+    const [displayWeek, setDisplayWeek] = useState(currentWeek);
+
+    // Get days for current display week
+    const weekStart = displayWeek * 7;
+    const weekDays = STREAK_REWARDS_30.slice(weekStart, weekStart + 7);
+    const nextReward = STREAK_REWARDS_30[Math.min(currentStreakDay, 29)];
 
     // Chest Logic
     const chestCooldownRemaining = Math.max(0,
@@ -56,23 +61,39 @@ export const EarnSection: FC<EarnSectionProps> = ({
             <h1 className="header-large">ARCADE</h1>
             <p className="subtitle">REWARD TERMINAL // V.1.0</p>
 
-            {/* Daily Streak Panel */}
+            {/* Daily Streak Panel - 30 Days */}
             <div className="panel streak-panel">
                 <div className="panel-header">
                     <span>DAILY STREAK</span>
-                    <span className="streak-counter">DAY {currentStreakDay}/7</span>
+                    <span className="streak-counter">DAY {currentStreakDay}/30</span>
+                </div>
+
+                {/* Week Selector */}
+                <div className="week-selector">
+                    {[0, 1, 2, 3, 4].map(week => (
+                        <button
+                            key={week}
+                            className={`week-btn ${displayWeek === week ? 'active' : ''} ${week * 7 < currentStreakDay ? 'completed' : ''}`}
+                            onClick={() => setDisplayWeek(week)}
+                        >
+                            W{week + 1}
+                        </button>
+                    ))}
                 </div>
 
                 <div className="streak-days">
-                    {STREAK_REWARDS.map((reward, index) => (
-                        <div
-                            key={index}
-                            className={`streak-day ${index < currentStreakDay ? 'claimed' : ''} ${index === currentStreakDay ? 'current' : ''}`}
-                        >
-                            <span className="day-num">{index + 1}</span>
-                            <span className="day-reward">{reward}</span>
-                        </div>
-                    ))}
+                    {weekDays.map((reward, index) => {
+                        const dayNum = weekStart + index;
+                        return (
+                            <div
+                                key={dayNum}
+                                className={`streak-day ${dayNum < currentStreakDay ? 'claimed' : ''} ${dayNum === currentStreakDay ? 'current' : ''}`}
+                            >
+                                <span className="day-num">{dayNum + 1}</span>
+                                <span className="day-reward">{reward}</span>
+                            </div>
+                        );
+                    })}
                 </div>
 
                 <button
@@ -183,6 +204,43 @@ export const EarnSection: FC<EarnSectionProps> = ({
                     font-weight: 700;
                     font-size: 0.65rem;
                     border-radius: 2px;
+                }
+
+                /* Week Selector */
+                .week-selector {
+                    display: flex;
+                    gap: 6px;
+                    margin-bottom: 12px;
+                }
+
+                .week-btn {
+                    flex: 1;
+                    padding: 6px 8px;
+                    font-size: 0.65rem;
+                    font-weight: 700;
+                    background: #EEE;
+                    border: 1px solid #CCC;
+                    border-radius: 4px;
+                    cursor: pointer;
+                    transition: all 0.2s;
+                    color: #666;
+                }
+
+                .week-btn:hover {
+                    background: #E5E5E5;
+                }
+
+                .week-btn.active {
+                    background: #1D1D1D;
+                    color: white;
+                    border-color: #1D1D1D;
+                }
+
+                .week-btn.completed:not(.active) {
+                    background: #2A9D8F;
+                    color: white;
+                    border-color: #2A9D8F;
+                    opacity: 0.8;
                 }
 
                 /* Streak Days - Cleaner Look */

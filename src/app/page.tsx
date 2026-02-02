@@ -10,8 +10,9 @@ import { BankSection } from "@/components/sections/BankSection";
 import { Toast } from "@/components/Toast";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { DebugConsole } from "@/components/DebugConsole";
+import { DailyRewardModal } from "@/components/DailyRewardModal";
 import { useRouter } from "next/navigation";
-import { GameState, LEVEL_CONFIG, COMPONENT_COSTS } from "@/lib/gameConfig";
+import { GameState, LEVEL_CONFIG, COMPONENT_COSTS, STREAK_REWARDS_30 } from "@/lib/gameConfig";
 
 type TabType = "lab" | "earn" | "boost" | "network" | "bank";
 
@@ -38,6 +39,7 @@ const INITIAL_STATE: GameState = {
     referralCode: '',
     referralEarnings: 0,
     lastChestOpenTime: 0,
+    dailyPopupShown: false,
 };
 
 export default function Home() {
@@ -62,6 +64,7 @@ export default function Home() {
 
     const [toastMessage, setToastMessage] = useState<string | null>(null);
     const [isLoaded, setIsLoaded] = useState(false);
+    const [showDailyModal, setShowDailyModal] = useState(false);
 
     // Load state from local storage on mount
     useEffect(() => {
@@ -387,12 +390,24 @@ export default function Home() {
 
     // ===== NEW HANDLERS FOR MONETIZATION =====
 
-    // Streak Claim Handler
-    const STREAK_REWARDS = [10, 20, 35, 50, 75, 100, 200];
+    // Check for daily popup on load
+    useEffect(() => {
+        if (!isLoaded) return;
+        const today = new Date().toISOString().split('T')[0];
+        const streak = gameState.streak || { currentDay: 0, lastClaimDate: '' };
 
-    const handleClaimStreak = () => {
+        // Show popup if reward not claimed today
+        if (streak.lastClaimDate !== today) {
+            // Small delay for smooth transition after loading screen
+            setTimeout(() => setShowDailyModal(true), 500);
+        }
+    }, [isLoaded]);
+
+    // Streak Claim Handler (30-day with multiplier support)
+    const handleClaimStreak = (multiplier: number = 1) => {
         const today = new Date().toISOString().split('T')[0];
         const currentStreak = gameState.streak || { currentDay: 0, lastClaimDate: '' };
+
         if (currentStreak.lastClaimDate === today) {
             showToast("STREAK ALREADY CLAIMED TODAY");
             return;
@@ -400,6 +415,7 @@ export default function Home() {
 
         setGameState(prev => {
             const prevStreak = prev.streak || { currentDay: 0, lastClaimDate: '' };
+
             // Check if streak continues or resets
             const yesterday = new Date();
             yesterday.setDate(yesterday.getDate() - 1);
@@ -407,23 +423,32 @@ export default function Home() {
 
             let newDay = 1;
             if (prevStreak.lastClaimDate === yesterdayStr) {
-                // Continue streak
-                newDay = Math.min(7, prevStreak.currentDay + 1);
+                // Continue streak (up to 30)
+                newDay = Math.min(30, prevStreak.currentDay + 1);
             }
 
-            const reward = STREAK_REWARDS[Math.min(newDay - 1, 6)];
+            // Get reward for this day (0-indexed)
+            const baseReward = STREAK_REWARDS_30[Math.min(newDay - 1, 29)];
+            const finalReward = Math.floor(baseReward * multiplier);
 
-            showToast(`DAY ${newDay} STREAK: +${reward} PTS`);
+            if (multiplier > 1) {
+                showToast(`DAY ${newDay} BONUS: +${finalReward} PTS (${multiplier}x)`);
+            } else {
+                showToast(`DAY ${newDay} STREAK: +${finalReward} PTS`);
+            }
 
             return {
                 ...prev,
-                totalCoins: prev.totalCoins + reward,
+                totalCoins: prev.totalCoins + finalReward,
                 streak: {
                     currentDay: newDay,
                     lastClaimDate: today,
-                }
+                },
+                dailyPopupShown: true,
             };
         });
+
+        setShowDailyModal(false);
     };
 
     // Daily Chest Handler (Opens SmartLink)
@@ -547,6 +572,15 @@ export default function Home() {
 
             <BottomNav activeTab={activeTab} onTabChange={handleTabChange} />
             {toastMessage && <Toast message={toastMessage} onClose={() => setToastMessage(null)} />}
+
+            {/* Daily Reward Popup */}
+            <DailyRewardModal
+                isOpen={showDailyModal}
+                currentStreakDay={gameState.streak?.currentDay || 0}
+                onClaim={handleClaimStreak}
+                onClose={() => setShowDailyModal(false)}
+                playAd={playAdAndProceed}
+            />
         </main>
     );
 }
