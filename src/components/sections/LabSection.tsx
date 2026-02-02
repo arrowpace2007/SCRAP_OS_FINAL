@@ -25,11 +25,6 @@ export const LabSection: FC<LabSectionProps> = ({
     const [showHowToPlay, setShowHowToPlay] = useState(false);
     const [showClaimModal, setShowClaimModal] = useState(false);
 
-    // Calculate Dynamic Restoration Status (Max Level = 5 per stat * 3 stats = 15 total)
-    const MAX_TOTAL_LEVELS = 15;
-    const currentTotalLevels = gameState.upgrades.battery + gameState.upgrades.speed + gameState.upgrades.storage;
-    const restorationPercent = Math.min(100, Math.floor((currentTotalLevels / MAX_TOTAL_LEVELS) * 100));
-
     return (
         <div className="lab-section">
             {/* Header & Balance */}
@@ -42,19 +37,6 @@ export const LabSection: FC<LabSectionProps> = ({
                     <span className="balance-label">OPERATOR BALANCE</span>
                     <div className="balance-value">
                         {gameState.totalCoins.toFixed(2)} <span className="currency-tag">PTS</span>
-                    </div>
-                </div>
-            </div>
-
-            {/* Server Restoration Bar - DYNAMIC GOAL */}
-            <div className="restoration-container">
-                <div className="restoration-header">
-                    <span className="res-label">SYSTEM INTEGRITY</span>
-                    <span className="res-val">{restorationPercent}%</span>
-                </div>
-                <div className="res-track">
-                    <div className="res-fill" style={{ width: `${restorationPercent}%` }}>
-                        <div className="res-glitch"></div>
                     </div>
                 </div>
             </div>
@@ -249,51 +231,6 @@ export const LabSection: FC<LabSectionProps> = ({
           vertical-align: middle;
         }
 
-        /* Server Restoration Bar */
-        .restoration-container {
-            background: #EBE6DA;
-            border: 2px solid #1D1D1D;
-            padding: 8px;
-            border-radius: 4px;
-            margin-top: -8px;
-            margin-bottom: 8px;
-        }
-        
-        .restoration-header {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 4px;
-            font-size: 0.65rem;
-            font-weight: 800;
-            color: #555;
-            letter-spacing: 0.5px;
-        }
-        
-        .res-track {
-            height: 12px;
-            background: #D6CFC0;
-            border: 1px solid #999;
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .res-fill {
-            height: 100%;
-            background: #E76F51;
-            position: relative;
-        }
-        
-        .res-glitch {
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%);
-            animation: shimmer 2s infinite;
-        }
-        
-        @keyframes shimmer {
-            0% { transform: translateX(-100%); }
-            100% { transform: translateX(100%); }
-        }
 
         .status-indicator {
           display: flex;
