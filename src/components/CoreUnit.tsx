@@ -3,78 +3,79 @@
 import { FC } from "react";
 
 interface CoreUnitProps {
-    isAwake: boolean;
-    currentCoins: number;
-    capacity: number;
+   isAwake: boolean;
+   currentCoins: number;
+   capacity: number;
+   isOverdriveActive?: boolean;
 }
 
-export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity }) => {
-    const fillPercentage = Math.min(100, (currentCoins / capacity) * 100);
+export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity, isOverdriveActive }) => {
+   const fillPercentage = Math.min(100, (currentCoins / capacity) * 100);
 
-    return (
-        <div className="core-unit-container">
-            {/* Main Chassis */}
-            <div className={`core-chassis ${isAwake ? "active" : "dormant"}`}>
-                {/* Sensor Array (Face) - High Contrast */}
-                <div className="sensor-array">
-                    {/* Left Eye - Optic Lens */}
-                    <div className="optic-unit left">
-                        <div className="lens-shutter"></div>
-                        <div className="lens-core"></div>
-                    </div>
+   return (
+      <div className="core-unit-container">
+         {/* Main Chassis */}
+         <div className={`core-chassis ${isAwake ? "active" : "dormant"}`}>
+            {/* Sensor Array (Face) - High Contrast */}
+            <div className="sensor-array">
+               {/* Left Eye - Optic Lens */}
+               <div className="optic-unit left">
+                  <div className="lens-shutter"></div>
+                  <div className="lens-core"></div>
+               </div>
 
-                    {/* Bridge */}
-                    <div className="bridge-connector"></div>
+               {/* Bridge */}
+               <div className="bridge-connector"></div>
 
-                    {/* Right Eye - Data Sensor */}
-                    <div className="optic-unit right">
-                        <div className="d-pad-eye">
-                            <div className="d-dot"></div>
-                            <div className="d-dot"></div>
-                            <div className="d-dot"></div>
-                            <div className="d-dot active"></div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Input/Mouth Slot */}
-                <div className="input-slot">
-                    <div className="slot-line"></div>
-                </div>
-
-                {/* Status Light */}
-                <div className="status-indicator">
-                    <div className={`status-led ${isAwake ? "led-green" : "led-red"}`}></div>
-                    <span className="status-text">{isAwake ? "ONLINE" : "OFFLINE"}</span>
-                </div>
-
-                {/* Deco Corners */}
-                <div className="corner c-tl"></div>
-                <div className="corner c-tr"></div>
-                <div className="corner c-bl"></div>
-                <div className="corner c-br"></div>
+               {/* Right Eye - Data Sensor */}
+               <div className="optic-unit right">
+                  <div className="d-pad-eye">
+                     <div className="d-dot"></div>
+                     <div className="d-dot"></div>
+                     <div className="d-dot"></div>
+                     <div className="d-dot active"></div>
+                  </div>
+               </div>
             </div>
 
-            {/* Extraction Volume */}
-            <div className="volume-indicator">
-                <div className="volume-header">
-                    <span className="v-label">EXT. CAPACITY</span>
-                    <span className="v-val">{Math.floor(fillPercentage)}%</span>
-                </div>
-                <div className="volume-track">
-                    {/* Industrial segment markers */}
-                    <div className="track-marker" style={{ left: '25%' }}></div>
-                    <div className="track-marker" style={{ left: '50%' }}></div>
-                    <div className="track-marker" style={{ left: '75%' }}></div>
-
-                    <div
-                        className="volume-fill"
-                        style={{ width: `${fillPercentage}%` }}
-                    ></div>
-                </div>
+            {/* Input/Mouth Slot */}
+            <div className="input-slot">
+               <div className="slot-line"></div>
             </div>
 
-            <style jsx>{`
+            {/* Status Light */}
+            <div className="status-indicator">
+               <div className={`status-led ${isAwake ? (isOverdriveActive ? "led-blue" : "led-green") : "led-red"}`}></div>
+               <span className="status-text">{isAwake ? (isOverdriveActive ? "OVERDRIVE" : "ONLINE") : "OFFLINE"}</span>
+            </div>
+
+            {/* Deco Corners */}
+            <div className="corner c-tl"></div>
+            <div className="corner c-tr"></div>
+            <div className="corner c-bl"></div>
+            <div className="corner c-br"></div>
+         </div>
+
+         {/* Extraction Volume */}
+         <div className="volume-indicator">
+            <div className="volume-header">
+               <span className="v-label">EXT. CAPACITY</span>
+               <span className="v-val">{Math.floor(fillPercentage)}%</span>
+            </div>
+            <div className="volume-track">
+               {/* Industrial segment markers */}
+               <div className="track-marker" style={{ left: '25%' }}></div>
+               <div className="track-marker" style={{ left: '50%' }}></div>
+               <div className="track-marker" style={{ left: '75%' }}></div>
+
+               <div
+                  className="volume-fill"
+                  style={{ width: `${fillPercentage}%` }}
+               ></div>
+            </div>
+         </div>
+
+         <style jsx>{`
         .core-unit-container {
           width: 100%;
           max-width: 280px; /* Mobile safe width */
@@ -216,6 +217,7 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
         }
 
         .led-green { background: #00FF00; box-shadow: 0 0 5px #00FF00; }
+        .led-blue { background: #00FFFF; box-shadow: 0 0 8px #00FFFF; animation: pulse-fast 0.5s infinite; }
         .led-red { background: #FF0000; }
 
         .corner {
@@ -295,6 +297,6 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity })
            50% { opacity: 0.5; }
         }
       `}</style>
-        </div>
-    );
+      </div>
+   );
 };

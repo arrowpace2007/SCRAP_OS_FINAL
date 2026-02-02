@@ -1,9 +1,9 @@
 export const LEVEL_CONFIG: Record<number, { coinRate: number; capacity: number; wakeTime: number }> = {
-    1: { coinRate: 0.005, capacity: 18, wakeTime: 20 * 60 },   // 20min battery → ~3 recharges to fill
-    2: { coinRate: 0.006, capacity: 22, wakeTime: 25 * 60 },   // +20% rate, +4 cap
-    3: { coinRate: 0.008, capacity: 28, wakeTime: 30 * 60 },   // +33% rate, +6 cap
-    4: { coinRate: 0.012, capacity: 40, wakeTime: 40 * 60 },   // +50% rate, +12 cap
-    5: { coinRate: 0.020, capacity: 60, wakeTime: 50 * 60 },   // Max tier
+    1: { coinRate: 0.005, capacity: 18, wakeTime: 90 * 60 },   // 90min battery (1.5h)
+    2: { coinRate: 0.006, capacity: 22, wakeTime: 100 * 60 },   // +10m
+    3: { coinRate: 0.008, capacity: 28, wakeTime: 110 * 60 },   // +10m
+    4: { coinRate: 0.012, capacity: 40, wakeTime: 120 * 60 },   // +10m
+    5: { coinRate: 0.020, capacity: 60, wakeTime: 130 * 60 },   // Max tier
 };
 
 // Base cost to reach the NEXT level for a single component
@@ -27,4 +27,5 @@ export interface GameState {
     isAwake: boolean;
     lastUpdateTime: number;
     spinWheelLastUsed: number;
+    overdriveEndTime?: number; // Timestamp when overdrive expires
 }

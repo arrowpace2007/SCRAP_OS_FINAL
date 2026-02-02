@@ -20,7 +20,7 @@ const INITIAL_STATE: GameState = {
         speed: 1,
         storage: 1,
     },
-    wakeTimeRemaining: 30 * 60, // 30 minutes
+    wakeTimeRemaining: 90 * 60, // 90 minutes (1.5h)
     isAwake: true,
     lastUpdateTime: Date.now(),
     spinWheelLastUsed: 0,
@@ -95,7 +95,13 @@ export default function Home() {
 
                     // Generate coins for the time it was awake
                     if (newState.currentCoins < storageConfig.capacity) {
-                        const coinsToAdd = speedConfig.coinRate * timeToSleep;
+                        // Simple approximation for offline catchup (could be improved to precise split)
+                        let multiplier = 1;
+                        // If overdrive was active during most of this time
+                        if (parsed.overdriveEndTime && parsed.overdriveEndTime > now - (timeToSleep * 1000)) {
+                            multiplier = 2;
+                        }
+                        const coinsToAdd = speedConfig.coinRate * timeToSleep * multiplier;
                         newState.currentCoins = Math.min(storageConfig.capacity, newState.currentCoins + coinsToAdd);
                     }
                 }
@@ -137,7 +143,13 @@ export default function Home() {
 
                     // Generate coins using Speed Config
                     if (prev.currentCoins < storageConfig.capacity) {
-                        const coinsToAdd = speedConfig.coinRate * deltaSeconds;
+                        // Check for Overdrive
+                        let multiplier = 1;
+                        if (prev.overdriveEndTime && prev.overdriveEndTime > now) {
+                            multiplier = 2; // 2x Speed in Overdrive
+                        }
+
+                        const coinsToAdd = speedConfig.coinRate * deltaSeconds * multiplier;
                         newState.currentCoins = Math.min(storageConfig.capacity, prev.currentCoins + coinsToAdd);
                     }
 
@@ -145,6 +157,11 @@ export default function Home() {
                         newState.isAwake = false;
                     }
                 }
+                // Clean up expired overdrive
+                if (newState.overdriveEndTime && newState.overdriveEndTime <= now) {
+                    newState.overdriveEndTime = undefined;
+                }
+
                 return newState;
             });
         }, 1000);
@@ -352,6 +369,19 @@ export default function Home() {
                         onWakeUp={handleWakeUp}
                         onSpin={handleSpin}
                         onBeforeSpin={playAdAndProceed}
+                        onOverdrive={async () => {
+                            const authorized = await playAdAndProceed();
+                            if (authorized) {
+                                setGameState(prev => ({
+                                    ...prev,
+                                    overdriveEndTime: Date.now() + (60 * 60 * 1000), // 1 Hour
+                                    lastUpdateTime: Date.now()
+                                }));
+                                showToast("OVERDRIVE ACTIVATED! 2X SPEED");
+                                return true;
+                            }
+                            return false;
+                        }}
                     />
                 )}
                 {activeTab === "boost" && (

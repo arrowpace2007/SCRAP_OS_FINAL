@@ -14,6 +14,7 @@ interface LabSectionProps {
     onWakeUp: (method: "ad" | "coins") => void;
     onSpin: (reward: { type: "coins" | "wakeup"; amount?: number }) => void;
     onBeforeSpin?: () => Promise<boolean>;
+    onOverdrive?: () => Promise<boolean>;
 }
 
 export const LabSection: FC<LabSectionProps> = ({
@@ -23,6 +24,7 @@ export const LabSection: FC<LabSectionProps> = ({
     onWakeUp,
     onSpin,
     onBeforeSpin,
+    onOverdrive,
 }) => {
     const [showWakeModal, setShowWakeModal] = useState(false);
     const [showHowToPlay, setShowHowToPlay] = useState(false);
@@ -100,6 +102,7 @@ export const LabSection: FC<LabSectionProps> = ({
                     isAwake={gameState.isAwake}
                     currentCoins={gameState.currentCoins}
                     capacity={levelConfig.capacity}
+                    isOverdriveActive={gameState.overdriveEndTime ? gameState.overdriveEndTime > Date.now() : false}
                 />
 
                 <div className="extraction-meta mt-2 flex justify-between text-xs font-mono text-gray-500">
@@ -123,6 +126,25 @@ export const LabSection: FC<LabSectionProps> = ({
                         >
                             COLLECT TO WALLET
                         </button>
+
+                        {/* Overdrive Button */}
+                        {onOverdrive && (!gameState.overdriveEndTime || gameState.overdriveEndTime <= Date.now()) && (
+                            <button
+                                className="btn btn-action mt-2"
+                                style={{ background: '#1D1D1D', color: '#00FFFF', border: '1px solid #00FFFF' }}
+                                onClick={onOverdrive}
+                            >
+                                <span className="action-icon">🚀</span>
+                                <span className="action-text">ACTIVATE OVERDRIVE (2X SPEED)</span>
+                            </button>
+                        )}
+
+                        {/* Active Overdrive Timer */}
+                        {gameState.overdriveEndTime && gameState.overdriveEndTime > Date.now() && (
+                            <div className="mt-2 text-center font-mono text-xs text-[#00FFFF]">
+                                OVERDRIVE ACTIVE: {((gameState.overdriveEndTime - Date.now()) / 1000 / 60).toFixed(0)}M REMAINING
+                            </div>
+                        )}
                     </div>
                 ) : (
                     <div className="energy-depleted">
