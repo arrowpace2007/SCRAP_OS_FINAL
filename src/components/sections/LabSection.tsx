@@ -525,8 +525,8 @@ export const LabSection: FC<LabSectionProps> = ({
             margin-top: 12px;
             width: 100%;
             background: #1D1D1D;
-            border: 2px solid #00FFFF;
-            color: #00FFFF;
+            border: 2px solid #F4A261;
+            color: #F4A261;
             padding: 12px;
             display: flex;
             align-items: center;
@@ -541,7 +541,7 @@ export const LabSection: FC<LabSectionProps> = ({
             content: '';
             position: absolute;
             top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0, 255, 255, 0.05);
+            background: rgba(244, 162, 97, 0.05);
         }
 
         .overdrive-text {
@@ -565,14 +565,22 @@ export const LabSection: FC<LabSectionProps> = ({
         .overdrive-active-display {
             margin-top: 8px;
             text-align: center;
-            background: rgba(0, 255, 255, 0.1);
-            border: 1px solid #00FFFF;
+            background: rgba(244, 162, 97, 0.1);
+            border: 1px solid #F4A261;
             padding: 4px;
-            color: #00FFFF;
+            color: #F4A261;
             font-size: 0.7rem;
             display: flex;
             flex-direction: column;
             gap: 2px;
+        }
+
+        .blink {
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
         }
 
         .timer {
