@@ -65,6 +65,7 @@ export default function Home() {
     const [toastMessage, setToastMessage] = useState<string | null>(null);
     const [isLoaded, setIsLoaded] = useState(false);
     const [showDailyModal, setShowDailyModal] = useState(false);
+    const [telegramUserId, setTelegramUserId] = useState<string | null>(null);
 
     // Load state from local storage on mount
     useEffect(() => {
@@ -72,6 +73,27 @@ export default function Home() {
         import("@/lib/ads/AdManager").then(({ AdManager }) => {
             AdManager.getInstance().init();
         });
+
+        // Extract Telegram user data and process referrals
+        const tg = (window as any).Telegram?.WebApp;
+        if (tg?.initDataUnsafe?.user?.id) {
+            const userId = tg.initDataUnsafe.user.id.toString();
+            setTelegramUserId(userId);
+
+            // Check for start_param (referral code)
+            const startParam = tg.initDataUnsafe.start_param;
+            if (startParam && startParam.startsWith("OP_")) {
+                // Register referral (async, fire-and-forget)
+                fetch("/api/referral/register", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        referrerCode: startParam,
+                        newUserId: userId
+                    })
+                }).catch(console.error);
+            }
+        }
 
         const savedState = localStorage.getItem("ton-miner-state-v4"); // New key for new version
         if (savedState) {
@@ -496,8 +518,12 @@ export default function Home() {
 
     // Referral Share Handler
     const handleReferralShare = () => {
-        const referralCode = gameState.referralCode || 'MINER_USER';
-        const inviteLink = `https://t.me/share/url?url=https://t.me/YourBotName?start=${referralCode}&text=Join%20me%20mining%20TON!`;
+        // Use Telegram user ID for referral code, fallback to gameState
+        const referralCode = telegramUserId ? `OP_${telegramUserId}` : (gameState.referralCode || 'OP_GUEST');
+
+        // TODO: Replace 'ScrapOSBot' with your actual bot username
+        const BOT_USERNAME = 'ScrapOSBot';
+        const inviteLink = `https://t.me/share/url?url=https://t.me/${BOT_USERNAME}/app?startapp=${referralCode}&text=Join%20SCRAP.OS%20and%20earn%20rewards!`;
 
         if (typeof window !== 'undefined' && (window as any).Telegram?.WebApp) {
             (window as any).Telegram.WebApp.openTelegramLink(inviteLink);
@@ -557,6 +583,7 @@ export default function Home() {
                 {activeTab === "network" && (
                     <NetworkSection
                         gameState={gameState}
+                        telegramUserId={telegramUserId}
                         onShare={handleReferralShare}
                     />
                 )}

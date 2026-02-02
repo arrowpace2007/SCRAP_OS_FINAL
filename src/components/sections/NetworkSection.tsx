@@ -1,11 +1,18 @@
 "use client";
 
-import { FC } from "react";
+import { FC, useEffect, useState } from "react";
 import { GameState } from "@/lib/gameConfig";
 
 interface NetworkSectionProps {
     gameState: GameState;
+    telegramUserId: string | null;
     onShare: () => void;
+}
+
+interface ReferralStats {
+    referralCode: string;
+    unitsRecruited: number;
+    bonusEarnings: number;
 }
 
 const IconShare = () => (
@@ -16,45 +23,72 @@ const IconShare = () => (
     </svg>
 );
 
-const IconUsers = () => (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
-    </svg>
-);
+export const NetworkSection: FC<NetworkSectionProps> = ({ gameState, telegramUserId, onShare }) => {
+    const [stats, setStats] = useState<ReferralStats | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
 
-export const NetworkSection: FC<NetworkSectionProps> = ({ gameState, onShare }) => {
-    // Generate referral code from some user identifier
-    const referralCode = gameState.referralCode || 'MINER_REF';
-    const referralEarnings = gameState.referralEarnings || 0;
+    // Generate referral code from Telegram user ID or fallback
+    const referralCode = telegramUserId ? `OP_${telegramUserId}` : 'OP_GUEST';
 
-    // Mock data for demo (would come from backend in production)
-    const unitsRecruited = 0;
+    // Fetch referral stats on mount
+    useEffect(() => {
+        const fetchStats = async () => {
+            try {
+                const initData = (window as any).Telegram?.WebApp?.initData || '';
+
+                const response = await fetch('/api/referral/stats', {
+                    headers: {
+                        'X-Telegram-Init-Data': initData
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    setStats({
+                        referralCode: data.referralCode || referralCode,
+                        unitsRecruited: data.unitsRecruited || 0,
+                        bonusEarnings: data.bonusEarnings || 0
+                    });
+                }
+            } catch (error) {
+                console.error('Failed to fetch referral stats:', error);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchStats();
+    }, [referralCode]);
+
+    const displayCode = stats?.referralCode || referralCode;
+    const unitsRecruited = stats?.unitsRecruited || 0;
+    const bonusEarnings = stats?.bonusEarnings || 0;
 
     const handleCopyCode = () => {
-        navigator.clipboard.writeText(referralCode);
+        navigator.clipboard.writeText(displayCode);
     };
 
     return (
         <div className="network-section">
             <h1 className="header-large">NETWORK</h1>
-            <p className="subtitle">REFERRAL PROTOCOL // V.1.0</p>
+            <p className="subtitle">REFERRAL PROTOCOL // V.2.0</p>
 
             {/* Referral Key Card */}
             <div className="panel referral-panel">
                 <div className="panel-header">
-                    <span>REFERRAL KEY</span>
+                    <span>OPERATOR KEY</span>
                     <button className="btn-icon-square" onClick={onShare}>
                         <IconShare />
                     </button>
                 </div>
 
                 <div className="referral-code-box" onClick={handleCopyCode}>
-                    <span className="code">{referralCode}</span>
+                    <span className="code">{displayCode}</span>
                     <span className="tap-hint">TAP TO COPY</span>
                 </div>
 
                 <button className="btn btn-full btn-primary" onClick={onShare}>
-                    INVITE FRIENDS
+                    INVITE OPERATORS
                 </button>
             </div>
 
@@ -63,11 +97,15 @@ export const NetworkSection: FC<NetworkSectionProps> = ({ gameState, onShare }) 
                 <div className="stat-row">
                     <div className="stat-box">
                         <span className="stat-label">UNITS RECRUITED</span>
-                        <span className="stat-value large">{unitsRecruited}</span>
+                        <span className="stat-value large">
+                            {isLoading ? '...' : unitsRecruited}
+                        </span>
                     </div>
                     <div className="stat-box">
-                        <span className="stat-label">PASSIVE INCOME</span>
-                        <span className="stat-value large text-gold">{referralEarnings.toFixed(2)} PTS</span>
+                        <span className="stat-label">BONUS EARNED</span>
+                        <span className="stat-value large text-gold">
+                            {isLoading ? '...' : `${bonusEarnings} PTS`}
+                        </span>
                     </div>
                 </div>
             </div>
@@ -80,20 +118,20 @@ export const NetworkSection: FC<NetworkSectionProps> = ({ gameState, onShare }) 
 
                 <div className="commission-info">
                     <div className="commission-rate">
-                        <span className="rate-value">10%</span>
-                        <span className="rate-label">COMMISSION</span>
+                        <span className="rate-value">+50</span>
+                        <span className="rate-label">PTS/UNIT</span>
                     </div>
                     <div className="commission-desc">
-                        <p>Earn <strong>10% of everything</strong> your friends mine.</p>
-                        <p className="sub">Passive income that grows as your network grows.</p>
+                        <p>Earn <strong>+50 PTS</strong> for each operator you recruit.</p>
+                        <p className="sub">Bonus credited instantly when they join.</p>
                     </div>
                 </div>
 
                 <div className="tier-info">
                     <div className="tier-item">
                         <span className="tier-icon">👤</span>
-                        <span className="tier-text">Level 1: Direct Referrals</span>
-                        <span className="tier-rate">10%</span>
+                        <span className="tier-text">Direct Referrals</span>
+                        <span className="tier-rate">+50 PTS</span>
                     </div>
                 </div>
             </div>
@@ -106,15 +144,15 @@ export const NetworkSection: FC<NetworkSectionProps> = ({ gameState, onShare }) 
                 <div className="steps">
                     <div className="step">
                         <span className="step-num">1</span>
-                        <span className="step-text">Share your referral link</span>
+                        <span className="step-text">Share your unique operator key</span>
                     </div>
                     <div className="step">
                         <span className="step-num">2</span>
-                        <span className="step-text">Friend joins using your link</span>
+                        <span className="step-text">Friend opens SCRAP.OS via your link</span>
                     </div>
                     <div className="step">
                         <span className="step-num">3</span>
-                        <span className="step-text">Earn 10% of their mining</span>
+                        <span className="step-text">You earn +50 PTS instantly</span>
                     </div>
                 </div>
             </div>
@@ -192,10 +230,11 @@ export const NetworkSection: FC<NetworkSectionProps> = ({ gameState, onShare }) 
 
                 .code {
                     font-family: var(--font-mono);
-                    font-size: 1.5rem;
+                    font-size: 1.2rem;
                     font-weight: 900;
-                    letter-spacing: 2px;
+                    letter-spacing: 1px;
                     display: block;
+                    word-break: break-all;
                 }
 
                 .tap-hint {
@@ -244,7 +283,7 @@ export const NetworkSection: FC<NetworkSectionProps> = ({ gameState, onShare }) 
                 }
 
                 .commission-rate {
-                    background: #E63946;
+                    background: #2A9D8F;
                     color: white;
                     padding: 16px;
                     text-align: center;
