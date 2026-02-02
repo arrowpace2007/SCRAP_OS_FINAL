@@ -28,4 +28,5 @@ export interface GameState {
     lastUpdateTime: number;
     spinWheelLastUsed: number;
     overdriveEndTime?: number; // Timestamp when overdrive expires
+    adSkipTickets: number;     // Number of Ad Skip Tickets owned
 }

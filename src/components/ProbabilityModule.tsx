@@ -1,10 +1,10 @@
 "use client";
 
 import { FC, useState, useCallback, useEffect } from "react";
-import { IconZap } from "./Icons";
+import { IconZap, IconTicket } from "./Icons";
 
 interface ProbabilityModuleProps {
-    onSpin: (reward: { type: "coins" | "wakeup"; amount?: number }) => void;
+    onSpin: (reward: { type: "coins" | "wakeup" | "ticket"; amount?: number }) => void;
     canSpin: boolean;
     cooldownRemaining: number;
     onBeforeSpin?: () => Promise<boolean>;
@@ -18,7 +18,7 @@ const SECTORS = [
     { label: "3.0", type: "coins" as const, amount: 3, color: "#2A9D8F", text: "#F5F0E6" },   // Teal
     { label: "5.0", type: "coins" as const, amount: 5, color: "#F5F0E6", text: "#1D1D1D" },   // White
     { label: "RST", type: "wakeup" as const, color: "#1D1D1D", text: "#F5F0E6" },             // Black - Will render Icon
-    { label: "10", type: "coins" as const, amount: 10, color: "#F4A261", text: "#1D1D1D" },  // Orange
+    { label: "TCK", type: "ticket" as const, color: "#F4A261", text: "#1D1D1D" },            // Orange - Ticket (was 10)
     { label: "20", type: "coins" as const, amount: 20, color: "#9B2226", text: "#F5F0E6" },    // Dark Red (was JP)
 ];
 
@@ -67,9 +67,11 @@ export const ProbabilityModule: FC<ProbabilityModuleProps> = ({ onSpin, canSpin,
         setTimeout(() => {
             setIsSpinning(false);
             const won = SECTORS[winningIndex];
-            const displayLabel = won.type === "wakeup" ? <IconZap size={32} /> : won.label;
+            let displayLabel: string | JSX.Element = won.label;
+            if (won.type === "wakeup") displayLabel = <IconZap size={32} />;
+            if (won.type === "ticket") displayLabel = <IconTicket size={32} />;
 
-            setWinResult({ label: displayLabel, amount: won.amount });
+            setWinResult({ label: displayLabel, amount: won.amount }); // Fixed: setWinResult expects amount?
             onSpin({
                 type: won.type,
                 amount: won.amount
@@ -103,11 +105,17 @@ export const ProbabilityModule: FC<ProbabilityModuleProps> = ({ onSpin, canSpin,
                             return (
                                 <g key={i}>
                                     <path d={getSectorPath(i, 8, 50)} fill={sector.color} stroke="#1d1d1d" strokeWidth="1" />
-                                    {sector.type === "wakeup" ? (
+                                    {sector.type === "wakeup" || sector.type === "ticket" ? (
                                         <g transform={`translate(${tx - 5}, ${ty - 5}) rotate(${centerAngle + 90}, 5, 5)`}>
-                                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke={sector.text} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                                                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-                                            </svg>
+                                            {sector.type === "wakeup" ? (
+                                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke={sector.text} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                                                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                                                </svg>
+                                            ) : (
+                                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke={sector.text} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                                                    <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+                                                </svg>
+                                            )}
                                         </g>
                                     ) : (
                                         <text

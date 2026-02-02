@@ -24,6 +24,7 @@ const INITIAL_STATE: GameState = {
     isAwake: true,
     lastUpdateTime: Date.now(),
     spinWheelLastUsed: 0,
+    adSkipTickets: 0,
 };
 
 export default function Home() {
@@ -68,6 +69,11 @@ export default function Home() {
                         speed: parsed.level || 1,
                         storage: parsed.level || 1
                     };
+                }
+
+                // Ensure adSkipTickets exists
+                if (typeof parsed.adSkipTickets !== 'number') {
+                    parsed.adSkipTickets = 0;
                 }
 
                 const now = Date.now();
@@ -176,6 +182,16 @@ export default function Home() {
 
     // Helper for Aggressive Ads
     const playAdAndProceed = async (): Promise<boolean> => {
+        // Check for Skip Tickets
+        if (gameState.adSkipTickets > 0) {
+            setGameState(prev => ({
+                ...prev,
+                adSkipTickets: prev.adSkipTickets - 1
+            }));
+            showToast("TICKET USED - AD SKIPPED");
+            return true;
+        }
+
         try {
             const { AdManager } = await import("@/lib/ads/AdManager");
             const watched = await AdManager.getInstance().showAd();
@@ -299,7 +315,7 @@ export default function Home() {
         showToast(`Upgraded ${component.toUpperCase()}`);
     };
 
-    const handleSpin = (reward: { type: "coins" | "wakeup"; amount?: number }) => {
+    const handleSpin = (reward: { type: "coins" | "wakeup" | "ticket"; amount?: number }) => {
         setGameState((prev) => {
             let newState = { ...prev, spinWheelLastUsed: Date.now() };
 
@@ -312,6 +328,9 @@ export default function Home() {
                 newState.wakeTimeRemaining = config.wakeTime;
                 newState.isAwake = true;
                 showToast("System Reset Won!");
+            } else if (reward.type === "ticket") {
+                newState.adSkipTickets = (newState.adSkipTickets || 0) + 1;
+                showToast("AD SKIP TICKET OBTAINED!");
             }
 
             return newState;
