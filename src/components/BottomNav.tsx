@@ -49,7 +49,7 @@ export const BottomNav: FC<BottomNavProps> = ({ activeTab, onTabChange }) => {
                 onClick={() => onTabChange("lab")}
             >
                 <IconLab />
-                <span>LAB</span>
+                {activeTab === "lab" && <span>LAB</span>}
             </button>
 
             <button
@@ -57,7 +57,7 @@ export const BottomNav: FC<BottomNavProps> = ({ activeTab, onTabChange }) => {
                 onClick={() => onTabChange("earn")}
             >
                 <IconEarn />
-                <span>EARN</span>
+                {activeTab === "earn" && <span>EARN</span>}
             </button>
 
             <button
@@ -65,7 +65,7 @@ export const BottomNav: FC<BottomNavProps> = ({ activeTab, onTabChange }) => {
                 onClick={() => onTabChange("boost")}
             >
                 <IconBoost />
-                <span>BOOST</span>
+                {activeTab === "boost" && <span>BOOST</span>}
             </button>
 
             <button
@@ -73,7 +73,7 @@ export const BottomNav: FC<BottomNavProps> = ({ activeTab, onTabChange }) => {
                 onClick={() => onTabChange("network")}
             >
                 <IconNetwork />
-                <span>NETWORK</span>
+                {activeTab === "network" && <span>NETWORK</span>}
             </button>
 
             <button
@@ -81,13 +81,29 @@ export const BottomNav: FC<BottomNavProps> = ({ activeTab, onTabChange }) => {
                 onClick={() => onTabChange("bank")}
             >
                 <IconBank />
-                <span>BANK</span>
+                {activeTab === "bank" && <span>BANK</span>}
             </button>
 
             <style jsx>{`
                 .nav-item {
-                    gap: 4px;
-                    font-size: 0.6rem;
+                    transition: all 0.3s ease;
+                    min-width: 40px;
+                }
+                .nav-item.active {
+                    flex-grow: 1.5;
+                    background: rgba(255, 255, 255, 0.1);
+                    border-radius: 12px;
+                }
+                .nav-item span {
+                    font-size: 0.7rem;
+                    font-weight: 700;
+                    margin-left: 4px;
+                    white-space: nowrap;
+                    animation: fadeIn 0.3s ease;
+                }
+                @keyframes fadeIn {
+                    from { opacity: 0; transform: translateX(-5px); }
+                    to { opacity: 1; transform: translateX(0); }
                 }
             `}</style>
         </nav>

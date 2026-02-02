@@ -131,31 +131,35 @@ export const EarnSection: FC<EarnSectionProps> = ({
                 .earn-section {
                     display: flex;
                     flex-direction: column;
-                    gap: 20px;
+                    gap: 16px;
+                    padding-bottom: 20px;
                 }
 
                 .header-large {
-                    font-size: 3rem;
+                    font-size: 2.5rem;
                     font-weight: 900;
-                    line-height: 0.9;
-                    letter-spacing: -2px;
+                    line-height: 1;
+                    letter-spacing: -1px;
                     color: #1D1D1D;
-                    margin-bottom: 4px;
+                    margin-bottom: 2px;
                 }
 
                 .subtitle {
                     font-family: var(--font-tech);
-                    font-size: 0.7rem;
-                    letter-spacing: 2px;
-                    color: #8B8B8B;
-                    border-bottom: 2px solid #1D1D1D;
-                    padding-bottom: 16px;
+                    font-size: 0.65rem;
+                    letter-spacing: 1.5px;
+                    color: #888;
+                    border-bottom: 1px solid #DDD;
+                    padding-bottom: 12px;
+                    margin-bottom: 4px;
                 }
 
                 .panel {
-                    background: #F5F0E6;
-                    border: 3px solid #1D1D1D;
+                    background: #F9F7F2;
+                    border: 2px solid #1D1D1D;
                     padding: 16px;
+                    border-radius: 4px;
+                    box-shadow: 2px 2px 0px rgba(0,0,0,0.1);
                 }
 
                 .panel-header {
@@ -165,22 +169,26 @@ export const EarnSection: FC<EarnSectionProps> = ({
                     font-family: var(--font-tech);
                     font-size: 0.7rem;
                     font-weight: 700;
-                    letter-spacing: 1px;
-                    margin-bottom: 16px;
+                    letter-spacing: 0.5px;
+                    margin-bottom: 12px;
                     padding-bottom: 8px;
                     border-bottom: 1px solid #E5E5E5;
+                    color: #444;
                 }
 
                 .streak-counter {
                     background: #1D1D1D;
-                    color: #F5F0E6;
-                    padding: 4px 8px;
-                    font-weight: 900;
+                    color: #FFF;
+                    padding: 2px 6px;
+                    font-weight: 700;
+                    font-size: 0.65rem;
+                    border-radius: 2px;
                 }
 
+                /* Streak Days - Cleaner Look */
                 .streak-days {
                     display: flex;
-                    gap: 6px;
+                    gap: 4px;
                     margin-bottom: 16px;
                 }
 
@@ -189,23 +197,32 @@ export const EarnSection: FC<EarnSectionProps> = ({
                     display: flex;
                     flex-direction: column;
                     align-items: center;
-                    padding: 8px 4px;
-                    background: #E5E5E5;
-                    border: 2px solid #CCC;
+                    justify-content: center;
+                    padding: 6px 2px;
+                    background: #EEE;
+                    border: 1px solid #CCC;
                     font-size: 0.65rem;
+                    border-radius: 2px;
+                    opacity: 0.7;
+                    transition: all 0.2s;
                 }
 
                 .streak-day.claimed {
                     background: #2A9D8F;
-                    border-color: #1D1D1D;
+                    border-color: #2A9D8F;
                     color: white;
+                    opacity: 1;
                 }
 
                 .streak-day.current {
                     background: #F4A261;
                     border-color: #1D1D1D;
-                    transform: scale(1.1);
+                    border-width: 2px;
+                    transform: scale(1.05);
                     font-weight: 900;
+                    opacity: 1;
+                    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+                    z-index: 1;
                 }
 
                 .day-num {
@@ -215,11 +232,12 @@ export const EarnSection: FC<EarnSectionProps> = ({
 
                 .day-reward {
                     font-family: var(--font-mono);
-                    font-size: 0.6rem;
+                    font-size: 0.55rem;
                 }
 
+                /* Chest Panel Polish */
                 .chest-panel {
-                    background: linear-gradient(135deg, #F5F0E6 0%, #E9C46A 100%);
+                    background: linear-gradient(135deg, #FFF9E6 0%, #FFEFCA 100%);
                 }
 
                 .chest-content {
@@ -230,39 +248,42 @@ export const EarnSection: FC<EarnSectionProps> = ({
                 }
 
                 .chest-icon {
-                    font-size: 3rem;
-                    animation: shake 2s infinite;
+                    font-size: 2.5rem;
+                    animation: float 3s ease-in-out infinite;
                 }
 
-                @keyframes shake {
-                    0%, 100% { transform: rotate(0deg); }
-                    25% { transform: rotate(-5deg); }
-                    75% { transform: rotate(5deg); }
+                @keyframes float {
+                    0%, 100% { transform: translateY(0); }
+                    50% { transform: translateY(-5px); }
                 }
 
                 .chest-info h3 {
                     font-family: var(--font-header);
                     font-size: 1rem;
                     font-weight: 900;
-                    margin-bottom: 4px;
+                    margin-bottom: 2px;
                 }
 
                 .chest-info p {
-                    font-size: 0.75rem;
+                    font-size: 0.7rem;
                     color: #666;
+                    line-height: 1.3;
                 }
 
                 .chest-timer {
                     background: #E63946;
                     color: white;
-                    padding: 4px 8px;
-                    font-weight: 900;
+                    padding: 2px 6px;
+                    font-weight: 700;
+                    font-size: 0.65rem;
+                    border-radius: 2px;
                 }
 
                 .btn-disabled {
-                    background: #CCC;
-                    color: #888;
+                    background: #E0E0E0;
+                    color: #999;
                     cursor: not-allowed;
+                    border: 1px solid #CCC;
                 }
 
                 .ticket-display {
@@ -270,12 +291,15 @@ export const EarnSection: FC<EarnSectionProps> = ({
                     align-items: center;
                     justify-content: center;
                     gap: 8px;
-                    padding: 12px;
-                    background: #F4A261;
-                    border: 2px solid #1D1D1D;
+                    padding: 10px;
+                    background: #FFF;
+                    border: 1px solid #E0E0E0;
+                    border-radius: 8px;
                     font-family: var(--font-mono);
-                    font-size: 0.8rem;
-                    font-weight: 700;
+                    font-size: 0.75rem;
+                    font-weight: 600;
+                    color: #555;
+                    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
                 }
             `}</style>
         </div>
