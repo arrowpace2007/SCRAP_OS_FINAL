@@ -23,7 +23,9 @@ export const STREAK_REWARDS_30 = [
     // Week 3: Mid-tier rewards
     70, 80, 90, 100, 110, 120, 140,
     // Week 4+: Premium tier
-    160, 180, 200, 250, 300, 400, 500
+    160, 180, 200, 250, 300, 400, 500,
+    // Final Days
+    750, 1000
 ];
 
 // Random multipliers for double-up option (1.5x to 2x)
