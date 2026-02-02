@@ -97,8 +97,8 @@ export const LoadingScreen = () => {
                 .boot-container {
                     position: fixed;
                     inset: 0;
-                    background-color: #0A0A0A;
-                    color: #E76F51; /* Primary Orange/Rust */
+                    background-color: #F5F0E6; /* Light Cream BG */
+                    color: #1D1D1D; /* Dark Tech Text */
                     font-family: 'Share Tech Mono', monospace;
                     z-index: 9999;
                     display: flex;
@@ -107,11 +107,11 @@ export const LoadingScreen = () => {
                     overflow: hidden;
                 }
 
-                /* CRT Effects */
+                /* CRT Effects - Subtle Dark */
                 .crt-overlay {
                     position: absolute;
                     inset: 0;
-                    background: radial-gradient(circle, rgba(10,10,10,0) 60%, rgba(0,0,0,0.8) 100%);
+                    background: radial-gradient(circle, rgba(255,255,255,0) 60%, rgba(0,0,0,0.05) 100%);
                     pointer-events: none;
                     z-index: 10;
                 }
@@ -121,15 +121,15 @@ export const LoadingScreen = () => {
                     inset: 0;
                     background: linear-gradient(
                         to bottom,
-                        rgba(255,255,255,0),
-                        rgba(255,255,255,0) 50%,
-                        rgba(0,0,0,0.1) 50%,
-                        rgba(0,0,0,0.1)
+                        rgba(0,0,0,0),
+                        rgba(0,0,0,0) 50%,
+                        rgba(0,0,0,0.05) 50%,
+                        rgba(0,0,0,0.05)
                     );
                     background-size: 100% 4px;
                     pointer-events: none;
                     z-index: 11;
-                    opacity: 0.6;
+                    opacity: 0.5;
                 }
 
                 .terminal-content {
@@ -140,10 +140,10 @@ export const LoadingScreen = () => {
                     flex-direction: column;
                     position: relative;
                     z-index: 20;
-                    border: 2px solid #E76F51;
+                    border: 3px solid #1D1D1D;
                     padding: 24px;
-                    box-shadow: 0 0 20px rgba(231, 111, 81, 0.2);
-                    background: rgba(10, 10, 10, 0.95);
+                    box-shadow: 8px 8px 0px rgba(0,0,0,0.15); /* Industrial Shadow */
+                    background: #F5F0E6;
                 }
 
                 /* Header */
@@ -160,22 +160,24 @@ export const LoadingScreen = () => {
                     line-height: 1;
                     font-weight: 700;
                     letter-spacing: -2px;
-                    text-shadow: 2px 2px 0px #1D1D1D;
                 }
 
                 .sub-header {
                     font-size: 0.7rem;
                     opacity: 0.7;
                     margin-top: 4px;
+                    color: #555;
+                    font-weight: 700;
                 }
 
                 .header-right {
                     text-align: right;
                     font-size: 0.65rem;
-                    opacity: 0.8;
+                    color: #444;
                     line-height: 1.4;
-                    border-left: 2px solid #E76F51;
+                    border-left: 2px solid #1D1D1D;
                     padding-left: 8px;
+                    font-weight: 700;
                 }
 
                 .separator {
@@ -184,6 +186,8 @@ export const LoadingScreen = () => {
                     margin-bottom: 20px;
                     overflow: hidden;
                     white-space: nowrap;
+                    color: #1D1D1D;
+                    font-weight: 700;
                 }
 
                 /* Log Area */
@@ -194,6 +198,7 @@ export const LoadingScreen = () => {
                     gap: 6px;
                     font-size: 0.85rem;
                     overflow-y: hidden; /* Auto scroll naturally */
+                    font-weight: 600;
                 }
 
                 .log-line {
@@ -204,14 +209,19 @@ export const LoadingScreen = () => {
 
                 .prefix {
                     margin-right: 8px;
-                    opacity: 0.5;
+                    color: #E76F51; /* Keep accent color */
+                    font-weight: 900;
+                }
+                
+                .message {
+                    color: #1D1D1D;
                 }
 
                 .cursor {
                     display: inline-block;
                     width: 8px;
                     height: 14px;
-                    background: #E76F51;
+                    background: #1D1D1D;
                     margin-left: 4px;
                     animation: blink 1s step-end infinite;
                 }
@@ -223,7 +233,7 @@ export const LoadingScreen = () => {
                 /* Footer */
                 .terminal-footer {
                     margin-top: 20px;
-                    border-top: 2px solid #E76F51;
+                    border-top: 2px solid #1D1D1D;
                     padding-top: 16px;
                 }
 
@@ -231,23 +241,25 @@ export const LoadingScreen = () => {
                     display: flex;
                     justify-content: space-between;
                     font-size: 0.7rem;
+                    font-weight: 700;
                     margin-bottom: 8px;
-                    opacity: 0.8;
+                    color: #555;
                 }
 
                 .status-ok { color: #2A9D8F; }
-                .status-warn { color: #F4A261; }
+                .status-warn { color: #E76F51; }
 
                 .progress-container {
                     height: 24px;
-                    border: 2px solid #E76F51;
+                    border: 2px solid #1D1D1D;
                     padding: 2px;
                     position: relative;
+                    background: #FFF;
                 }
 
                 .progress-bar {
                     height: 100%;
-                    background: #E76F51;
+                    background: #1D1D1D;
                     position: relative;
                     overflow: hidden;
                     transition: width 0.1s linear;
@@ -256,7 +268,7 @@ export const LoadingScreen = () => {
                 .progress-glitch {
                     position: absolute;
                     top: 0; left: 0; right: 0; bottom: 0;
-                    background: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.4) 50%, transparent 100%);
+                    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.2) 50%, transparent 100%);
                     animation: shimmer 1s infinite linear;
                 }
 
@@ -265,6 +277,7 @@ export const LoadingScreen = () => {
                     font-size: 0.7rem;
                     margin-top: 4px;
                     font-weight: 700;
+                    color: #1D1D1D;
                 }
 
                 @keyframes blink {
