@@ -32,10 +32,11 @@ export const EarnSection: FC<EarnSectionProps> = ({
     );
     const canSpin = spinCooldownRemaining <= 0;
 
-    // Streak Logic
+    // Streak Logic - with null safety for existing users
     const today = new Date().toISOString().split('T')[0];
-    const canClaimStreak = gameState.streak.lastClaimDate !== today;
-    const currentStreakDay = gameState.streak.currentDay;
+    const streak = gameState.streak || { currentDay: 0, lastClaimDate: '' };
+    const canClaimStreak = streak.lastClaimDate !== today;
+    const currentStreakDay = streak.currentDay || 0;
     const nextReward = STREAK_REWARDS[Math.min(currentStreakDay, 6)];
 
     // Chest Logic

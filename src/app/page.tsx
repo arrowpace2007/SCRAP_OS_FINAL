@@ -392,21 +392,23 @@ export default function Home() {
 
     const handleClaimStreak = () => {
         const today = new Date().toISOString().split('T')[0];
-        if (gameState.streak.lastClaimDate === today) {
+        const currentStreak = gameState.streak || { currentDay: 0, lastClaimDate: '' };
+        if (currentStreak.lastClaimDate === today) {
             showToast("STREAK ALREADY CLAIMED TODAY");
             return;
         }
 
         setGameState(prev => {
+            const prevStreak = prev.streak || { currentDay: 0, lastClaimDate: '' };
             // Check if streak continues or resets
             const yesterday = new Date();
             yesterday.setDate(yesterday.getDate() - 1);
             const yesterdayStr = yesterday.toISOString().split('T')[0];
 
             let newDay = 1;
-            if (prev.streak.lastClaimDate === yesterdayStr) {
+            if (prevStreak.lastClaimDate === yesterdayStr) {
                 // Continue streak
-                newDay = Math.min(7, prev.streak.currentDay + 1);
+                newDay = Math.min(7, prevStreak.currentDay + 1);
             }
 
             const reward = STREAK_REWARDS[Math.min(newDay - 1, 6)];
