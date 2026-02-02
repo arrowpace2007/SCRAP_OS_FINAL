@@ -60,6 +60,7 @@ export class AdManager {
 
     /**
      * Lazy initialization of Monetag handler
+     * NOTE: Monetag SDK loads from ushoaglosee.com which may be blocked
      */
     private async initMonetag(): Promise<boolean> {
         if (this.monetagHandler) return true;
@@ -67,15 +68,27 @@ export class AdManager {
 
         try {
             addLog("AdManager: Loading Monetag SDK...");
-            const createAdHandler = (await import("monetag-tg-sdk")).default;
-            const zoneIdNum = parseInt(this.monetagZoneId, 10);
-            if (!isNaN(zoneIdNum)) {
-                this.monetagHandler = createAdHandler(zoneIdNum);
-                addLog("AdManager: Monetag handler created ✓");
-                return true;
-            }
+
+            // Timeout to prevent blocking if domain is unreachable
+            const timeoutPromise = new Promise<null>((_, reject) =>
+                setTimeout(() => reject(new Error("Monetag load timeout")), 5000)
+            );
+
+            const loadPromise = (async () => {
+                const createAdHandler = (await import("monetag-tg-sdk")).default;
+                const zoneIdNum = parseInt(this.monetagZoneId, 10);
+                if (!isNaN(zoneIdNum)) {
+                    this.monetagHandler = createAdHandler(zoneIdNum);
+                    addLog("AdManager: Monetag handler created ✓");
+                    return true;
+                }
+                return false;
+            })();
+
+            const result = await Promise.race([loadPromise, timeoutPromise]);
+            return result === true;
         } catch (e: any) {
-            addLog(`AdManager: Monetag init failed: ${e?.message || e}`);
+            addLog(`AdManager: Monetag init failed (will use fallback): ${e?.message || e}`);
         }
         return false;
     }
