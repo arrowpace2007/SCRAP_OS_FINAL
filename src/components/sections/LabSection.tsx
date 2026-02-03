@@ -2,10 +2,13 @@
 
 import { FC, useState } from "react";
 import { GameState } from "@/lib/gameConfig";
-import { CoreUnit } from "@/components/CoreUnit";
 import { HowToPlayModal } from "@/components/HowToPlayModal";
-import { IconBattery, IconGraph, IconStorage } from "@/components/Icons";
 import { ClaimModal } from "@/components/ClaimModal";
+
+/* 
+  RADICAL REDESIGN: THE CONSTRUCTOR
+  A Neo-Constructivist Poster Interface
+*/
 
 interface LabSectionProps {
     gameState: GameState;
@@ -27,160 +30,171 @@ export const LabSection: FC<LabSectionProps> = ({
 
     const isOverdriveActive = gameState.overdriveEndTime ? gameState.overdriveEndTime > Date.now() : false;
     const currentSpeed = levelConfig.coinRate * (isOverdriveActive ? 2 : 1);
+    const bufferPercent = Math.min((gameState.currentCoins / levelConfig.capacity) * 100, 100);
 
     return (
-        <div className="terminal-section">
-            {/* Header with Balance */}
-            <header className="terminal-header">
-                <div className="brand-group">
-                    <h1 className="display-header display-header--lowercase stagger-in stagger-1">scrap.os</h1>
-                    <span className="ui-label">system v.1.0</span>
-                </div>
-                <div className="balance-group">
-                    <span className="ui-label">operator balance</span>
-                    <div className="terminal-data terminal-data--large">
-                        {gameState.totalCoins.toFixed(2)} <span className="text-yellow">pts</span>
-                    </div>
-                </div>
-            </header>
+        <div className="poster-grid">
+            {/* ROW 1: THE HEADLINE (Massive Vertical Text on Mobile, Horizontal on Desktop) */}
+            <div className="poster-cell col-span-12" style={{ borderBottom: "var(--border-ink)", padding: "var(--space-xl) var(--space-lg)" }}>
+                <h1 className="type-massive">
+                    SCRAP
+                    <br />
+                    <span style={{ color: "var(--color-red)" }}>.OS</span>
+                </h1>
+                <div className="label-vertical">SYSTEM_V1.0</div>
+            </div>
 
-            {/* Professional Bento Grid - 2x2 Layout */}
-            <div className="bento-container">
-                {/* Top Left: System Status (Wide Card) */}
-                <div className="bento-card bento-card--double bento-card--primary stagger-in stagger-2">
-                    <div className="card-header-row">
-                        <div className="status-group">
-                            <span className="ui-label ui-label--uppercase">system status</span>
-                            <div className="status-indicator">
-                                <span className={`status-icon ${gameState.isAwake ? "status-online" : "status-offline"}`}></span>
-                                <span className="terminal-data terminal-data--small">
-                                    {gameState.isAwake ? "online" : "offline"}
-                                </span>
-                            </div>
-                        </div>
-                        <div className="status-group">
-                            <span className="ui-label ui-label--uppercase">power cell</span>
-                            <div className="terminal-data terminal-data--small">
-                                <IconBattery size={16} />
-                                {gameState.isAwake ? `${(gameState.wakeTimeRemaining / 60).toFixed(1)}m` : "drained"}
-                            </div>
-                        </div>
-                    </div>
+            {/* ROW 2: THE MACHINE VISUALIZATION (Left) & STATS (Right) */}
 
-                    {/* System Metrics Grid */}
-                    <div className="metrics-grid">
-                        <div className="metric-card">
-                            <IconGraph size={24} />
-                            <span className="ui-label">overclock</span>
-                            <div className="terminal-data">{currentSpeed.toFixed(3)}/s</div>
-                        </div>
-                        <div className="metric-card">
-                            <IconStorage size={24} />
-                            <span className="ui-label">buffer</span>
-                            <div className="terminal-data">{levelConfig.capacity}</div>
-                        </div>
-                        <div className="metric-card">
-                            <IconBattery size={24} />
-                            <span className="ui-label">power</span>
-                            <div className="terminal-data">{Math.floor(gameState.wakeTimeRemaining / 60)}m</div>
-                        </div>
-                    </div>
+            {/* The Constructor Unit (Abstract Geometric Art) */}
+            <div className="poster-cell col-span-12 md:col-span-8" style={{ minHeight: "400px", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", position: "relative" }}>
+                <div style={{ position: "absolute", top: "var(--space-md)", left: "var(--space-md)", fontFamily: "var(--font-mono)", fontSize: "12px" }}>
+                    FIGURE_01: THE_CONSTRUCTOR
                 </div>
 
-                {/* Top Right: Help Button Card */}
-                <button
-                    className="bento-card bento-card--data help-card stagger-in stagger-3"
-                    onClick={() => setShowHowToPlay(true)}
-                >
-                    <div className="help-icon">?</div>
-                    <span className="ui-label">help guide</span>
-                </button>
+                {/* Geometric Composition */}
+                <div style={{ position: "relative", width: "260px", height: "260px" }}>
+                    {/* Circle (Base) */}
+                    <div style={{
+                        position: "absolute",
+                        inset: 0,
+                        border: "var(--border-ink)",
+                        borderRadius: "50%",
+                        background: gameState.isAwake ? "var(--color-paper-light)" : "var(--color-ink)",
+                        transition: "all 0.5s ease"
+                    }}></div>
 
-                {/* Bottom Left: Core Display */}
-                <div className="bento-card shape-square stagger-in stagger-4">
-                    <CoreUnit
-                        isAwake={gameState.isAwake}
-                        currentCoins={gameState.currentCoins}
-                        capacity={levelConfig.capacity}
-                        isOverdriveActive={isOverdriveActive}
-                    />
-                    <div className="buffer-status">
-                        <span className="ui-label">buffer: {gameState.currentCoins.toFixed(2)}/{levelConfig.capacity.toFixed(2)} pts</span>
-                        <span className="ui-label">{Math.floor((gameState.currentCoins / levelConfig.capacity) * 100)}%</span>
+                    {/* Triangle (Active Indicator) - Rotates */}
+                    <div style={{
+                        position: "absolute",
+                        top: "50%", left: "50%",
+                        width: 0, height: 0,
+                        borderLeft: "60px solid transparent",
+                        borderRight: "60px solid transparent",
+                        borderBottom: "120px solid var(--color-red)",
+                        transform: `translate(-50%, -50%) rotate(${gameState.isAwake ? '0deg' : '180deg'})`,
+                        transition: "transform 0.5s cubic-bezier(0.3, 1.5, 0.7, 1)",
+                        opacity: gameState.isAwake ? 1 : 0.5,
+                        filter: "mix-blend-mode: multiply"
+                    }}>
+                        {gameState.isAwake && (
+                            <div className="animate-spin-slow" style={{
+                                position: "absolute", top: "40px", left: "-20px", width: "40px", height: "40px",
+                                background: "var(--color-yellow)", borderRadius: "50%"
+                            }}></div>
+                        )}
                     </div>
-                </div>
 
-                {/* Bottom Right: Protocol Controls */}
-                <div className={`bento-card ${gameState.isAwake ? "bento-card--primary" : "bento-card--alert"} stagger-in stagger-5`}>
-                    {gameState.isAwake ? (
-                        <div className="protocol-controls">
-                            <div className="protocol-header-row">
-                                <h3 className="section-header" style={{ fontSize: "1.2rem", margin: 0 }}>
-                                    <span className="blink pulse" style={{ display: "inline-block", width: "8px", height: "8px", background: "var(--status-teal)", borderRadius: "50%", marginRight: "8px" }}></span>
-                                    mining protocol
-                                </h3>
-                                <div className="terminal-data terminal-data--small text-teal">
-                                    {currentSpeed.toFixed(3)}/s
-                                </div>
-                            </div>
-
-                            <div className="data-display">
-                                <span className="ui-label">accumulated resources</span>
-                                <div className="terminal-data terminal-data--large">
-                                    {gameState.currentCoins.toFixed(3)} <span className="text-yellow">pts</span>
-                                </div>
-                            </div>
-
-                            <button
-                                className="btn-hazard"
-                                onClick={() => setShowClaimModal(true)}
-                                disabled={gameState.currentCoins <= 0}
-                            >
-                                initiate transfer
-                            </button>
-
-                            {/* Overdrive Button */}
-                            {onOverdrive && (!gameState.overdriveEndTime || gameState.overdriveEndTime <= Date.now()) && (
-                                <button className="btn-steel btn-steel--yellow" onClick={onOverdrive} style={{ marginTop: "var(--space-sm)", width: "100%", display: "flex", alignItems: "center", gap: "var(--space-sm)", justifyContent: "center" }}>
-                                    <span>🚀</span>
-                                    <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
-                                        <span className="ui-label--bold" style={{ color: "inherit", textTransform: "uppercase" }}>engage overdrive</span>
-                                        <span className="ui-label" style={{ color: "inherit", opacity: 0.8, fontSize: "0.65rem" }}>boost output 2x</span>
-                                    </div>
-                                </button>
-                            )}
-
-                            {/* Active Overdrive Display */}
-                            {gameState.overdriveEndTime && gameState.overdriveEndTime > Date.now() && (
-                                <div className="glass-card" style={{ marginTop: "var(--space-sm)", padding: "var(--space-sm)", textAlign: "center", background: "rgba(244, 162, 97, 0.1)", border: "1px solid var(--status-yellow)" }}>
-                                    <span className="ui-label--bold blink" style={{ color: "var(--status-yellow)" }}>⚡ overdrive engaged ⚡</span>
-                                    <div className="terminal-data terminal-data--small" style={{ color: "var(--status-yellow)", marginTop: "4px" }}>
-                                        {((gameState.overdriveEndTime - Date.now()) / 1000 / 60).toFixed(0)}m remaining
-                                    </div>
-                                </div>
-                            )}
+                    {/* Square (Buffer Fill) - Scales */}
+                    <div style={{
+                        position: "absolute",
+                        bottom: "-20px", right: "-20px",
+                        width: "100px", height: "100px",
+                        background: "var(--color-blue)",
+                        transform: `scale(${bufferPercent / 100})`,
+                        transformOrigin: "bottom right",
+                        transition: "transform 0.3s ease",
+                        zIndex: 10
+                    }}>
+                        <div style={{ color: "white", padding: "4px", fontSize: "10px", fontFamily: "var(--font-mono)" }}>
+                            {Math.floor(bufferPercent)}%
                         </div>
-                    ) : (
-                        <div className="offline-controls">
-                            <h3 className="section-header text-white" style={{ margin: 0 }}>power cell drained</h3>
-                            <p className="ui-label" style={{ color: "rgba(255,255,255,0.8)", marginTop: "var(--space-xs)" }}>system offline • recharge required</p>
-
-                            <div className="recharge-buttons">
-                                <button className="btn-steel" onClick={() => onWakeUp("ad")} style={{ flex: 1.2 }}>
-                                    <span style={{ marginRight: "8px" }}>⚡</span>
-                                    watch ad
-                                </button>
-                                <button className="btn-steel" onClick={() => onWakeUp("coins")} style={{ flex: 1, display: "flex", flexDirection: "column", padding: "var(--space-sm)" }}>
-                                    <span className="ui-label" style={{ color: "inherit" }}>pay recharge fee</span>
-                                    <span className="terminal-data terminal-data--small" style={{ color: "inherit" }}>{(gameState.level * 10).toFixed(0)} pts</span>
-                                </button>
-                            </div>
-                        </div>
-                    )}
+                    </div>
                 </div>
             </div>
 
-            {/* Modals */}
+            {/* The Data Column */}
+            <div className="poster-cell col-span-12 md:col-span-4" style={{ display: "flex", flexDirection: "column", gap: "var(--space-lg)", background: "var(--color-paper-light)" }}>
+
+                {/* Metric 1: Balance */}
+                <div>
+                    <span className="ui-label" style={{ fontFamily: "var(--font-mono)", fontSize: "12px", letterSpacing: "1px" }}>OPERATOR_BALANCE</span>
+                    <div className="type-super" style={{ fontSize: "2.5rem" }}>
+                        {gameState.totalCoins.toFixed(2)}
+                    </div>
+                    <div style={{ height: "4px", width: "100%", background: "var(--color-ink)", marginTop: "8px" }}></div>
+                </div>
+
+                {/* Metric 2: Rate */}
+                <div>
+                    <span className="ui-label" style={{ fontFamily: "var(--font-mono)", fontSize: "12px", letterSpacing: "1px" }}>PRODUCTION_RATE</span>
+                    <div className="type-super" style={{ fontSize: "1.5rem", color: "var(--color-blue)" }}>
+                        {currentSpeed.toFixed(3)} /S
+                    </div>
+                </div>
+
+                {/* Metric 3: Time */}
+                <div>
+                    <span className="ui-label" style={{ fontFamily: "var(--font-mono)", fontSize: "12px", letterSpacing: "1px" }}>POWER_CELL</span>
+                    <div className="type-super" style={{ fontSize: "1.5rem", color: gameState.isAwake ? "var(--color-ink)" : "var(--color-red)" }}>
+                        {gameState.isAwake ? `${Math.ceil(gameState.wakeTimeRemaining / 60)} MIN` : "DRAINED"}
+                    </div>
+                </div>
+            </div>
+
+            {/* ROW 3: CONTROLS (The Ribbons) */}
+            <div className="poster-cell col-span-12" style={{ padding: 0, display: "flex", flexDirection: "column" }}>
+
+                {gameState.isAwake ? (
+                    <>
+                        <button
+                            className="btn-ribbon primary"
+                            style={{ width: "100%", justifyContent: "space-between" }}
+                            onClick={() => setShowClaimModal(true)}
+                            disabled={gameState.currentCoins <= 0}
+                        >
+                            <span>CONSTRUCT_TRANSFER</span>
+                            <span>→</span>
+                        </button>
+
+                        {/* Overdrive Ribbon */}
+                        {onOverdrive && (!gameState.overdriveEndTime || gameState.overdriveEndTime <= Date.now()) && (
+                            <button
+                                className="btn-ribbon hazard"
+                                style={{ width: "100%", justifyContent: "space-between", borderTop: "2px solid var(--color-ink)" }}
+                                onClick={onOverdrive}
+                            >
+                                <span>ENGAGE_OVERDRIVE // 2X</span>
+                                <span>⚡</span>
+                            </button>
+                        )}
+                        {gameState.overdriveEndTime && gameState.overdriveEndTime > Date.now() && (
+                            <div className="btn-ribbon hazard" style={{ width: "100%", justifyContent: "center", borderTop: "2px solid var(--color-ink)", cursor: "default" }}>
+                                OVERDRIVE ACTIVE ({((gameState.overdriveEndTime - Date.now()) / 1000 / 60).toFixed(0)}M)
+                            </div>
+                        )}
+                    </>
+                ) : (
+                    /* Offline State - Massive Red Block */
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr" }}>
+                        <button
+                            className="btn-ribbon primary"
+                            style={{ height: "100px", borderRight: "2px solid var(--color-ink)" }}
+                            onClick={() => onWakeUp("ad")}
+                        >
+                            RECHARGE (AD)
+                        </button>
+                        <button
+                            className="btn-ribbon action"
+                            style={{ height: "100px" }}
+                            onClick={() => onWakeUp("coins")}
+                        >
+                            PAY {(gameState.level * 10).toFixed(0)} PTS
+                        </button>
+                    </div>
+                )}
+            </div>
+
+            {/* Help Marker */}
+            <div
+                className="poster-cell col-span-12"
+                style={{ textAlign: "center", cursor: "pointer", borderBottom: "none", background: "var(--color-yellow)" }}
+                onClick={() => setShowHowToPlay(true)}
+            >
+                <span style={{ fontFamily: "var(--font-poster)", fontWeight: "bold", fontSize: "14px" }}>GUIDE_V1.0</span>
+            </div>
+
+            {/* Modals reuse existing logic but will need styling updates later */}
             <HowToPlayModal isOpen={showHowToPlay} onClose={() => setShowHowToPlay(false)} />
             <ClaimModal
                 isOpen={showClaimModal}
@@ -193,183 +207,12 @@ export const LabSection: FC<LabSectionProps> = ({
             />
 
             <style jsx>{`
-                .terminal-section {
-                    padding: var(--space-lg);
-                    max-width: 1200px;
-                    margin: 0 auto;
+                .animate-spin-slow {
+                    animation: spin 3s linear infinite;
                 }
-
-                .terminal-header {
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: flex-start;
-                    padding-bottom: var(--space-md);
-                    border-bottom: 3px solid var(--material-steel);
-                    margin-bottom: var(--space-lg);
-                }
-
-                .brand-group {
-                    display: flex;
-                    flex-direction: column;
-                    gap: var(--space-xs);
-                }
-
-                .balance-group {
-                    display: flex;
-                    flex-direction: column;
-                    align-items: flex-end;
-                    gap: var(--space-xs);
-                }
-
-                /* Card Header Row */
-                .card-header-row {
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: flex-start;
-                    margin-bottom: var(--space-md);
-                }
-
-                .status-group {
-                    display: flex;
-                    flex-direction: column;
-                    gap: 4px;
-                }
-
-                .status-indicator {
-                    display: flex;
-                    align-items: center;
-                    gap: var(--space-xs);
-                }
-
-                .status-icon {
-                    width: 8px;
-                    height: 8px;
-                    border-radius: 50%;
-                    display: inline-block;
-                }
-
-                .status-online {
-                    background: var(--status-teal);
-                    box-shadow: 0 0 8px var(--status-teal);
-                }
-
-                .status-offline {
-                    background: var(--status-red);
-                    box-shadow: 0 0 8px var(--status-red);
-                }
-
-                /* Metrics Grid */
-                .metrics-grid {
-                    display: grid;
-                    grid-template-columns: repeat(3, 1fr);
-                    gap: var(--space-sm);
-                }
-
-                .metric-card {
-                    display: flex;
-                    flex-direction: column;
-                    align-items: center;
-                    gap: 4px;
-                    padding: var(--space-sm);
-                    background: var(--neutral-200);
-                    border-radius: var(--radius-sm);
-                    border: 2px solid var(--material-steel);
-                }
-
-                /* Help Card */
-                .help-card {
-                    display: flex;
-                    flex-direction: column;
-                    align-items: center;
-                    justify-content: center;
-                    gap: var(--space-xs);
-                    cursor: pointer;
-                    transition: all var(--transition-fast);
-                    background: var(--status-yellow) !important;
-                    border-color: var(--material-steel) !important;
-                }
-
-                .help-card:hover {
-                    transform: translateY(-2px) scale(1.05);
-                }
-
-                .help-icon {
-                    width: 48px;
-                    height: 48px;
-                    border-radius: 50%;
-                    background: var(--material-steel);
-                    color: var(--status-yellow);
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    font-family: var(--font-display);
-                    font-weight: var(--weight-black);
-                    font-size: 2rem;
-                }
-
-                /* Buffer Status */
-                .buffer-status {
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: center;
-                    margin-top: var(--space-sm);
-                    padding-top: var(--space-sm);
-                    border-top: 2px solid var(--neutral-300);
-                }
-
-                /* Protocol Controls */
-                .protocol-controls,
-                .offline-controls {
-                    display: flex;
-                    flex-direction: column;
-                    gap: var(--space-md);
-                }
-
-                .protocol-header-row {
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: center;
-                }
-
-                .data-display {
-                    background: var(--neutral-200);
-                    border: 2px inset var(--neutral-300);
-                    border-radius: var(--radius-sm);
-                    padding: var(--space-md);
-                    display: flex;
-                    flex-direction: column;
-                    gap: var(--space-xs);
-                }
-
-                .recharge-buttons {
-                    display: flex;
-                    gap: var(--space-sm);
-                    margin-top: var(--space-md);
-                }
-
-                /* Responsive */
-                @media (max-width: 768px) {
-                    .terminal-section {
-                        padding: var(--space-md);
-                    }
-
-                    .terminal-header {
-                        flex-direction: column;
-                        gap: var(--space-md);
-                        align-items: flex-start;
-                    }
-
-                    .balance-group {
-                        align-items: flex-start;
-                    }
-
-                    .metrics-grid {
-                        grid-template-columns: 1fr;
-                    }
-
-                    .recharge-buttons {
-                        flex-direction: column;
-                    }
+                @keyframes spin {
+                    from { transform: rotate(0deg); }
+                    to { transform: rotate(360deg); }
                 }
             `}</style>
         </div>

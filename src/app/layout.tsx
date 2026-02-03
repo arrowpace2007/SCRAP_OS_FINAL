@@ -2,10 +2,8 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Montserrat, Jost, Space_Mono } from 'next/font/google';
 import "./globals.css";
-import "../styles/tokens.css";      // Design Token System
-import "../styles/grid.css";        // Professional Bento Grid
-import "../styles/typography.css";  // Typography First
-import "../styles/materials.css";   // Industrial Materiality
+import "../styles/tokens.css";       // Neo-Constructivist Tokens
+import "../styles/poster-grid.css";  // Visible Grid System
 import { Providers } from "./providers";
 import { AdScript } from "@/components/AdScript";
 
