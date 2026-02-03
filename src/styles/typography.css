@@ -1,0 +1,292 @@
+/* ============================================
+   SCRAP.OS Typography First System
+   Information as Architecture
+   ============================================ */
+
+/* ----------------------------------------
+   Display Headers - Monumental Presence
+   (Montserrat Black for ARCADE, BOOST, BANK)
+   ---------------------------------------- */
+
+.display-header {
+    font-family: var(--font-display);
+    font-weight: var(--weight-black);
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    line-height: var(--leading-tight);
+    color: var(--material-steel);
+    position: relative;
+    margin: 0;
+
+    /* Add chromatic aberration via data attribute */
+    /* Usage: <h1 class="display-header" data-text="ARCADE">ARCADE</h1> */
+}
+
+/* Chromatic Aberration Effect (Futuristic Digital-Industrial "Vibe") */
+.display-header[data-text]::before {
+    content: attr(data-text);
+    position: absolute;
+    left: -2px;
+    top: 0;
+    color: var(--status-red);
+    opacity: 0.5;
+    filter: blur(1px);
+    z-index: -1;
+    pointer-events: none;
+}
+
+.display-header[data-text]::after {
+    content: attr(data-text);
+    position: absolute;
+    left: 2px;
+    top: 0;
+    color: var(--status-teal);
+    opacity: 0.5;
+    filter: blur(1px);
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* Variant: Lowercase Display (Intellectual-Modern) */
+.display-header--lowercase {
+    text-transform: lowercase;
+    letter-spacing: var(--tracking-wide);
+}
+
+/* ----------------------------------------
+   Section Headers - Professional Hierarchy
+   ---------------------------------------- */
+
+.section-header {
+    font-family: var(--font-display);
+    font-weight: var(--weight-bold);
+    font-size: var(--text-2xl);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    line-height: var(--leading-tight);
+    color: var(--material-steel);
+    margin: 0 0 var(--space-md) 0;
+}
+
+/* ----------------------------------------
+   UI Labels - Lowercase Hierarchy
+   (Jost for button text, section labels)
+   ---------------------------------------- */
+
+.ui-label {
+    font-family: var(--font-ui);
+    font-weight: var(--weight-regular);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-wide);
+    text-transform: lowercase;
+    /* Intellectual-Modern */
+    color: var(--neutral-500);
+    margin: 0;
+}
+
+.ui-label--bold {
+    font-weight: var(--weight-bold);
+    color: var(--neutral-700);
+}
+
+.ui-label--uppercase {
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wider);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+}
+
+/* ----------------------------------------
+   Terminal Data - Machine Spirit
+   (Space Mono for mining logs, speed values)
+   ---------------------------------------- */
+
+.terminal-data {
+    font-family: var(--font-terminal);
+    font-weight: var(--weight-bold);
+    font-size: var(--text-xl);
+    letter-spacing: var(--tracking-normal);
+    color: var(--material-steel);
+    line-height: var(--leading-tight);
+    margin: 0;
+}
+
+.terminal-data--small {
+    font-size: var(--text-base);
+}
+
+.terminal-data--large {
+    font-size: var(--text-3xl);
+}
+
+/* ----------------------------------------
+   Body Text & Supporting Copy
+   ---------------------------------------- */
+
+.body-text {
+    font-family: var(--font-ui);
+    font-weight: var(--weight-regular);
+    font-size: var(--text-base);
+    line-height: var(--leading-normal);
+    color: var(--neutral-700);
+    margin: 0 0 var(--space-md) 0;
+}
+
+/* ----------------------------------------
+   Kinetic Typography Animations
+   Staggered Entrance for Words/Characters
+   ---------------------------------------- */
+
+.stagger-in {
+    animation: stagger-entrance var(--transition-base) var(--ease-out) both;
+}
+
+.stagger-1 {
+    animation-delay: var(--stagger-1);
+}
+
+.stagger-2 {
+    animation-delay: var(--stagger-2);
+}
+
+.stagger-3 {
+    animation-delay: var(--stagger-3);
+}
+
+.stagger-4 {
+    animation-delay: var(--stagger-4);
+}
+
+.stagger-5 {
+    animation-delay: var(--stagger-5);
+}
+
+@keyframes stagger-entrance {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ----------------------------------------
+   Typography Utility Classes
+   ---------------------------------------- */
+
+/* Text Alignment */
+.text-left {
+    text-align: left;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.text-right {
+    text-align: right;
+}
+
+/* Text Colors */
+.text-primary {
+    color: var(--color-text-primary);
+}
+
+.text-secondary {
+    color: var(--color-text-secondary);
+}
+
+.text-white {
+    color: var(--material-chrome);
+}
+
+.text-red {
+    color: var(--status-red);
+}
+
+.text-teal {
+    color: var(--status-teal);
+}
+
+.text-yellow {
+    color: var(--status-yellow);
+}
+
+/* Font Weights */
+.font-regular {
+    font-weight: var(--weight-regular);
+}
+
+.font-bold {
+    font-weight: var(--weight-bold);
+}
+
+.font-black {
+    font-weight: var(--weight-black);
+}
+
+/* Letter Spacing */
+.tracking-tight {
+    letter-spacing: var(--tracking-tight);
+}
+
+.tracking-normal {
+    letter-spacing: var(--tracking-normal);
+}
+
+.tracking-wide {
+    letter-spacing: var(--tracking-wide);
+}
+
+.tracking-wider {
+    letter-spacing: var(--tracking-wider);
+}
+
+/* Line Height */
+.leading-tight {
+    line-height: var(--leading-tight);
+}
+
+.leading-normal {
+    line-height: var(--leading-normal);
+}
+
+.leading-relaxed {
+    line-height: var(--leading-relaxed);
+}
+
+/* Text Transform */
+.uppercase {
+    text-transform: uppercase;
+}
+
+.lowercase {
+    text-transform: lowercase;
+}
+
+.capitalize {
+    text-transform: capitalize;
+}
+
+/* ----------------------------------------
+   Responsive Typography
+   ---------------------------------------- */
+
+@media (max-width: 768px) {
+    .display-header {
+        font-size: clamp(1.5rem, 7vw, 2.5rem);
+        letter-spacing: var(--tracking-wide);
+    }
+
+    .section-header {
+        font-size: var(--text-xl);
+    }
+
+    .terminal-data--large {
+        font-size: var(--text-2xl);
+    }
+}

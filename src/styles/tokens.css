@@ -1,0 +1,185 @@
+/* ============================================
+   SCRAP.OS Design Token System
+   The Consistency Stack - Professional Bauhaus
+   ============================================ */
+
+/* ----------------------------------------
+   Color Tokens - Material Honesty Palette
+   ---------------------------------------- */
+
+/* Status & Function Colors */
+:root {
+  --status-red: #E63946;      /* Critical Actions, Offline, Hazard */
+  --status-teal: #2A9D8F;     /* Online, Success, Active State */
+  --status-yellow: #F4A261;   /* Energy, Speed, Overdrive, Highlight */
+  
+  /* Materials */
+  --material-steel: #1D1D1D;  /* Raw Steel - Primary structure, buttons */
+  --material-concrete: #F5F0E6; /* Matte Concrete - Background base */
+  --material-frosted: rgba(255, 255, 255, 0.12); /* Frosted Glass - Overlays */
+  --material-chrome: #FFFFFF; /* Chrome/Aluminum - Highlights, text on dark */
+  
+  /* Supporting Neutrals */
+  --neutral-100: #F5F0E6;     /* Lightest */
+  --neutral-200: #E0DDD6;
+  --neutral-300: #C4C1BA;
+  --neutral-500: #8B8B8B;     /* Mid-gray for labels */
+  --neutral-700: #555555;
+  --neutral-900: #1D1D1D;     /* Darkest */
+  
+  /* Semantic Colors */
+  --color-primary: var(--status-red);
+  --color-success: var(--status-teal);
+  --color-warning: var(--status-yellow);
+  --color-background: var(--material-concrete);
+  --color-surface: var(--neutral-100);
+  --color-text-primary: var(--material-steel);
+  --color-text-secondary: var(--neutral-500);
+}
+
+/* ----------------------------------------
+   Spacing Tokens - 8px Modular Grid
+   ---------------------------------------- */
+
+:root {
+  --space-unit: 8px;
+  
+  /* Base Spacing Scale */
+  --space-xs: 8px;    /* 1 unit - Tight spacing */
+  --space-sm: 12px;   /* 1.5 units - Component padding */
+  --space-md: 16px;   /* 2 units - Standard gap */
+  --space-lg: 24px;   /* 3 units - Section spacing */
+  --space-xl: 32px;   /* 4 units - Major separations */
+  --space-2xl: 48px;  /* 6 units - Hero spacing */
+  
+  /* Professional Bento Grid Gaps */
+  --grid-gap: 12px;       /* Minimum gap between cards */
+  --grid-gap-lg: 24px;    /* Large gap for major sections */
+  --grid-gap-section: 32px; /* Between distinct screen sections */
+}
+
+/* ----------------------------------------
+   Radius Tokens - Corner Treatment
+   ---------------------------------------- */
+
+:root {
+  --radius-none: 0px;      /* Pure Bauhaus - Sharp corners */
+  --radius-sm: 8px;        /* Subtle softening */
+  --radius-md: 12px;       /* Standard UI elements */
+  --radius-card: 20px;     /* Professional Bento standard */
+  --radius-lg: 24px;       /* Large modals */
+  --radius-pill: 999px;    /* Circular buttons/badges */
+}
+
+/* ----------------------------------------
+   Typography Tokens
+   ---------------------------------------- */
+
+:root {
+  /* Font Families */
+  --font-display: var(--font-montserrat), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-ui: var(--font-jost), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-terminal: var(--font-space-mono), 'Courier New', 'Courier', monospace;
+  
+  /* Font Weights */
+  --weight-regular: 400;
+  --weight-bold: 700;
+  --weight-black: 900;
+  
+  /* Font Sizes - Fluid Typography */
+  --text-xs: 0.625rem;    /* 10px */
+  --text-sm: 0.75rem;     /* 12px */
+  --text-base: 0.875rem;  /* 14px */
+  --text-lg: 1rem;        /* 16px */
+  --text-xl: 1.25rem;     /* 20px */
+  --text-2xl: 1.5rem;     /* 24px */
+  --text-3xl: 2rem;       /* 32px */
+  --text-4xl: 2.5rem;     /* 40px - Monumental Headers */
+  
+  /* Line Heights */
+  --leading-tight: 1.1;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.75;
+  
+  /* Letter Spacing (Tracking) */
+  --tracking-tight: -0.02em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.05em;
+  --tracking-wider: 0.1em;   /* For uppercase headers */
+  --tracking-widest: 0.15em; /* Monumental display */
+}
+
+/* ----------------------------------------
+   Animation Tokens
+   ---------------------------------------- */
+
+:root {
+  /* Durations */
+  --duration-instant: 100ms;
+  --duration-fast: 150ms;
+  --duration-base: 300ms;     /* The 300ms Rule */
+  --duration-slow: 500ms;
+  --duration-slower: 700ms;
+  
+  /* Easing Functions */
+  --ease-default: cubic-bezier(0.4, 0, 0.2, 1);  /* Material ease-out */
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  
+  /* Composite Transitions */
+  --transition-fast: var(--duration-fast) var(--ease-default);
+  --transition-base: var(--duration-base) var(--ease-default);
+  --transition-slow: var(--duration-slow) var(--ease-default);
+  
+  /* Stagger Delays for Kinetic Typography */
+  --stagger-1: 50ms;
+  --stagger-2: 100ms;
+  --stagger-3: 150ms;
+  --stagger-4: 200ms;
+  --stagger-5: 250ms;
+}
+
+/* ----------------------------------------
+   Shadow Tokens - Depth & Elevation
+   ---------------------------------------- */
+
+:root {
+  /* Subtle Industrial Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.15), 0 1px 2px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.2), 0 2px 4px rgba(0, 0, 0, 0.15);
+  --shadow-xl: 0 8px 16px rgba(0, 0, 0, 0.25), 0 4px 8px rgba(0, 0, 0, 0.2);
+  
+  /* Inner Glow for Raw Steel */
+  --glow-inner: inset 0 1px 2px rgba(255, 255, 255, 0.1);
+  --glow-outer: 0 0 8px rgba(255, 255, 255, 0.2);
+  
+  /* Status Glows */
+  --glow-red: 0 0 12px rgba(230, 57, 70, 0.5);
+  --glow-teal: 0 0 12px rgba(42, 157, 143, 0.5);
+  --glow-yellow: 0 0 12px rgba(244, 162, 97, 0.5);
+}
+
+/* ----------------------------------------
+   Z-Index Scale - Layer Management
+   ---------------------------------------- */
+
+:root {
+  --z-base: 0;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-modal-backdrop: 900;
+  --z-modal: 1000;
+  --z-toast: 1100;
+  --z-tooltip: 1200;
+}
+
+/* ----------------------------------------
+   Grainy Texture Overlay (SVG Noise)
+   ---------------------------------------- */
+
+:root {
+  --texture-grain: url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noise"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noise)" opacity="0.03"/%3E%3C/svg%3E');
+}

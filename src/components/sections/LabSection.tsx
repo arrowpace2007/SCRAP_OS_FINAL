@@ -25,162 +25,163 @@ export const LabSection: FC<LabSectionProps> = ({
     const [showHowToPlay, setShowHowToPlay] = useState(false);
     const [showClaimModal, setShowClaimModal] = useState(false);
 
+    const isOverdriveActive = gameState.overdriveEndTime ? gameState.overdriveEndTime > Date.now() : false;
+    const currentSpeed = levelConfig.coinRate * (isOverdriveActive ? 2 : 1);
+
     return (
-        <div className="lab-section">
-            {/* Header & Balance */}
-            <div className="portfolio-header">
-                <div>
-                    <h1 className="logo-text">SCRAP.OS</h1>
-                    <span className="version-tag">SYSTEM V.1.0</span>
+        <div className="terminal-section">
+            {/* Header with Balance */}
+            <header className="terminal-header">
+                <div className="brand-group">
+                    <h1 className="display-header display-header--lowercase stagger-in stagger-1">scrap.os</h1>
+                    <span className="ui-label">system v.1.0</span>
                 </div>
-                <div className="balance-display">
-                    <span className="balance-label">OPERATOR BALANCE</span>
-                    <div className="balance-value">
-                        {gameState.totalCoins.toFixed(2)} <span className="currency-tag">PTS</span>
+                <div className="balance-group">
+                    <span className="ui-label">operator balance</span>
+                    <div className="terminal-data terminal-data--large">
+                        {gameState.totalCoins.toFixed(2)} <span className="text-yellow">pts</span>
                     </div>
                 </div>
-            </div>
+            </header>
 
-            {/* Stats Bar - RENAMED */}
-            <div className="stats-bar">
-                <div className="stat-item">
-                    <span className="stat-icon"><IconBattery size={24} /></span>
-                    <span className="stat-label">POWER CELL</span>
-                    <span className="stat-value">{gameState.isAwake ? `${(gameState.wakeTimeRemaining / 60).toFixed(0)}m` : "0m"}</span>
-                </div>
-                <div className="stat-item">
-                    <span className="stat-icon"><IconGraph size={24} /></span>
-                    <span className="stat-label">OVERCLOCK</span>
-                    <span className="stat-value">{levelConfig.coinRate}/S</span>
-                </div>
-                <div className="stat-item">
-                    <span className="stat-icon"><IconStorage size={24} /></span>
-                    <span className="stat-label">BUFFER</span>
-                    <span className="stat-value">{levelConfig.capacity}</span>
-                </div>
-                <button className="help-btn" onClick={() => setShowHowToPlay(true)}>?</button>
-            </div>
-
-            {/* Main Core Panel */}
-            <div className="panel panel-core">
-                <div className="core-header">
-                    <div className="header-group">
-                        <span className="label">SYSTEM STATUS</span>
-                        <div className="value-row">
-                            <span className={`status-dot ${gameState.isAwake ? "online" : "offline"}`}></span>
-                            <span className="value">{gameState.isAwake ? "ONLINE" : "OFFLINE"}</span>
-                        </div>
-                    </div>
-                    <div className="header-group right">
-                        <span className="label">POWER STATUS</span>
-                        <div className="value-row">
-                            <IconBattery size={16} />
-                            <span className="value font-mono">
-                                {gameState.isAwake ? `${(gameState.wakeTimeRemaining / 60).toFixed(1)} MIN` : "DRAINED"}
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="spacer h-4"></div>
-
-                <CoreUnit
-                    isAwake={gameState.isAwake}
-                    currentCoins={gameState.currentCoins}
-                    capacity={levelConfig.capacity}
-                    isOverdriveActive={gameState.overdriveEndTime ? gameState.overdriveEndTime > Date.now() : false}
-                />
-
-                <div className="extraction-meta mt-2 flex justify-between text-xs font-mono text-gray-500">
-                    <span>BUFFER: {gameState.currentCoins.toFixed(2)}/{levelConfig.capacity.toFixed(2)} PTS</span>
-                    <span>{Math.floor((gameState.currentCoins / levelConfig.capacity) * 100)}%</span>
-                </div>
-            </div>
-
-            {/* Energy / Action Panel */}
-            <div className={`panel ${gameState.isAwake ? "panel-active" : "panel-alert"}`}>
-                {gameState.isAwake ? (
-                    <div className="operation-controls">
-                        <div className="protocol-header">
-                            <h3 className="protocol-title">
-                                <span className="blink-dot"></span>
-                                PROTOCOL: MINING
-                            </h3>
-                            <div className="protocol-stats">
-                                <span className="stat-label">OUTPUT</span>
-                                <span className="stat-val font-mono">{(levelConfig.coinRate * (gameState.overdriveEndTime && gameState.overdriveEndTime > Date.now() ? 2 : 1)).toFixed(3)}/S</span>
+            {/* Professional Bento Grid - 2x2 Layout */}
+            <div className="bento-container">
+                {/* Top Left: System Status (Wide Card) */}
+                <div className="bento-card bento-card--double bento-card--primary stagger-in stagger-2">
+                    <div className="card-header-row">
+                        <div className="status-group">
+                            <span className="ui-label ui-label--uppercase">system status</span>
+                            <div className="status-indicator">
+                                <span className={`status-icon ${gameState.isAwake ? "status-online" : "status-offline"}`}></span>
+                                <span className="terminal-data terminal-data--small">
+                                    {gameState.isAwake ? "online" : "offline"}
+                                </span>
                             </div>
                         </div>
-
-                        <div className="protocol-display">
-                            <span className="display-label">ACCUMULATED RESOURCES</span>
-                            <div className="display-value">
-                                {gameState.currentCoins.toFixed(3)} <span className="unit">PTS</span>
+                        <div className="status-group">
+                            <span className="ui-label ui-label--uppercase">power cell</span>
+                            <div className="terminal-data terminal-data--small">
+                                <IconBattery size={16} />
+                                {gameState.isAwake ? `${(gameState.wakeTimeRemaining / 60).toFixed(1)}m` : "drained"}
                             </div>
                         </div>
+                    </div>
 
-                        <button
-                            className="btn-hazard"
-                            onClick={() => setShowClaimModal(true)}
-                            disabled={gameState.currentCoins <= 0}
-                        >
-                            <div className="hazard-stripes"></div>
-                            <span className="btn-content">INITIATE TRANSFER</span>
-                        </button>
+                    {/* System Metrics Grid */}
+                    <div className="metrics-grid">
+                        <div className="metric-card">
+                            <IconGraph size={24} />
+                            <span className="ui-label">overclock</span>
+                            <div className="terminal-data">{currentSpeed.toFixed(3)}/s</div>
+                        </div>
+                        <div className="metric-card">
+                            <IconStorage size={24} />
+                            <span className="ui-label">buffer</span>
+                            <div className="terminal-data">{levelConfig.capacity}</div>
+                        </div>
+                        <div className="metric-card">
+                            <IconBattery size={24} />
+                            <span className="ui-label">power</span>
+                            <div className="terminal-data">{Math.floor(gameState.wakeTimeRemaining / 60)}m</div>
+                        </div>
+                    </div>
+                </div>
 
-                        {/* Overdrive Module */}
-                        {onOverdrive && (!gameState.overdriveEndTime || gameState.overdriveEndTime <= Date.now()) && (
-                            <button
-                                className="btn-overdrive"
-                                onClick={onOverdrive}
-                            >
-                                <span className="action-icon">🚀</span>
-                                <div className="overdrive-text">
-                                    <span className="main">ENGAGE OVERDRIVE</span>
-                                    <span className="sub">BOOST OUTPUT 2X</span>
+                {/* Top Right: Help Button Card */}
+                <button
+                    className="bento-card bento-card--data help-card stagger-in stagger-3"
+                    onClick={() => setShowHowToPlay(true)}
+                >
+                    <div className="help-icon">?</div>
+                    <span className="ui-label">help guide</span>
+                </button>
+
+                {/* Bottom Left: Core Display */}
+                <div className="bento-card shape-square stagger-in stagger-4">
+                    <CoreUnit
+                        isAwake={gameState.isAwake}
+                        currentCoins={gameState.currentCoins}
+                        capacity={levelConfig.capacity}
+                        isOverdriveActive={isOverdriveActive}
+                    />
+                    <div className="buffer-status">
+                        <span className="ui-label">buffer: {gameState.currentCoins.toFixed(2)}/{levelConfig.capacity.toFixed(2)} pts</span>
+                        <span className="ui-label">{Math.floor((gameState.currentCoins / levelConfig.capacity) * 100)}%</span>
+                    </div>
+                </div>
+
+                {/* Bottom Right: Protocol Controls */}
+                <div className={`bento-card ${gameState.isAwake ? "bento-card--primary" : "bento-card--alert"} stagger-in stagger-5`}>
+                    {gameState.isAwake ? (
+                        <div className="protocol-controls">
+                            <div className="protocol-header-row">
+                                <h3 className="section-header" style={{ fontSize: "1.2rem", margin: 0 }}>
+                                    <span className="blink pulse" style={{ display: "inline-block", width: "8px", height: "8px", background: "var(--status-teal)", borderRadius: "50%", marginRight: "8px" }}></span>
+                                    mining protocol
+                                </h3>
+                                <div className="terminal-data terminal-data--small text-teal">
+                                    {currentSpeed.toFixed(3)}/s
                                 </div>
-                            </button>
-                        )}
-
-                        {/* Active Overdrive Timer */}
-                        {gameState.overdriveEndTime && gameState.overdriveEndTime > Date.now() && (
-                            <div className="overdrive-active-display">
-                                <span className="blink">⚡ OVERDRIVE ENGAGED ⚡</span>
-                                <span className="timer font-mono">{((gameState.overdriveEndTime - Date.now()) / 1000 / 60).toFixed(0)}M REMAINING</span>
                             </div>
-                        )}
-                    </div>
-                ) : (
-                    <div className="energy-depleted">
-                        <div className="alert-header">
-                            <h2 className="header-alert">POWER CELL DRAINED</h2>
-                            <p className="sub-alert">SYSTEM OFFLINE • RECHARGE REQUIRED</p>
-                        </div>
 
-                        <div className="recharge-grid">
-                            <button
-                                className="btn btn-white btn-action"
-                                onClick={() => onWakeUp("ad")}
-                            >
-                                <span className="action-icon">⚡</span>
-                                <span className="action-text">WATCH AD</span>
-                            </button>
+                            <div className="data-display">
+                                <span className="ui-label">accumulated resources</span>
+                                <div className="terminal-data terminal-data--large">
+                                    {gameState.currentCoins.toFixed(3)} <span className="text-yellow">pts</span>
+                                </div>
+                            </div>
 
                             <button
-                                className="btn btn-transparent-white btn-action"
-                                onClick={() => onWakeUp("coins")}
+                                className="btn-hazard"
+                                onClick={() => setShowClaimModal(true)}
+                                disabled={gameState.currentCoins <= 0}
                             >
-                                <span className="action-label">PAY RECHARGE FEE</span>
-                                <span className="action-cost">{(gameState.level * 10).toFixed(0)} PTS</span>
+                                initiate transfer
                             </button>
+
+                            {/* Overdrive Button */}
+                            {onOverdrive && (!gameState.overdriveEndTime || gameState.overdriveEndTime <= Date.now()) && (
+                                <button className="btn-steel btn-steel--yellow" onClick={onOverdrive} style={{ marginTop: "var(--space-sm)", width: "100%", display: "flex", alignItems: "center", gap: "var(--space-sm)", justifyContent: "center" }}>
+                                    <span>🚀</span>
+                                    <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
+                                        <span className="ui-label--bold" style={{ color: "inherit", textTransform: "uppercase" }}>engage overdrive</span>
+                                        <span className="ui-label" style={{ color: "inherit", opacity: 0.8, fontSize: "0.65rem" }}>boost output 2x</span>
+                                    </div>
+                                </button>
+                            )}
+
+                            {/* Active Overdrive Display */}
+                            {gameState.overdriveEndTime && gameState.overdriveEndTime > Date.now() && (
+                                <div className="glass-card" style={{ marginTop: "var(--space-sm)", padding: "var(--space-sm)", textAlign: "center", background: "rgba(244, 162, 97, 0.1)", border: "1px solid var(--status-yellow)" }}>
+                                    <span className="ui-label--bold blink" style={{ color: "var(--status-yellow)" }}>⚡ overdrive engaged ⚡</span>
+                                    <div className="terminal-data terminal-data--small" style={{ color: "var(--status-yellow)", marginTop: "4px" }}>
+                                        {((gameState.overdriveEndTime - Date.now()) / 1000 / 60).toFixed(0)}m remaining
+                                    </div>
+                                </div>
+                            )}
                         </div>
-                    </div>
-                )}
+                    ) : (
+                        <div className="offline-controls">
+                            <h3 className="section-header text-white" style={{ margin: 0 }}>power cell drained</h3>
+                            <p className="ui-label" style={{ color: "rgba(255,255,255,0.8)", marginTop: "var(--space-xs)" }}>system offline • recharge required</p>
+
+                            <div className="recharge-buttons">
+                                <button className="btn-steel" onClick={() => onWakeUp("ad")} style={{ flex: 1.2 }}>
+                                    <span style={{ marginRight: "8px" }}>⚡</span>
+                                    watch ad
+                                </button>
+                                <button className="btn-steel" onClick={() => onWakeUp("coins")} style={{ flex: 1, display: "flex", flexDirection: "column", padding: "var(--space-sm)" }}>
+                                    <span className="ui-label" style={{ color: "inherit" }}>pay recharge fee</span>
+                                    <span className="terminal-data terminal-data--small" style={{ color: "inherit" }}>{(gameState.level * 10).toFixed(0)} pts</span>
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </div>
             </div>
 
-            {/* How to Play Modal */}
+            {/* Modals */}
             <HowToPlayModal isOpen={showHowToPlay} onClose={() => setShowHowToPlay(false)} />
-
             <ClaimModal
                 isOpen={showClaimModal}
                 onClose={() => setShowClaimModal(false)}
@@ -192,401 +193,185 @@ export const LabSection: FC<LabSectionProps> = ({
             />
 
             <style jsx>{`
-        .lab-section {
-          display: flex;
-          flex-direction: column;
-          gap: 16px;
-        }
+                .terminal-section {
+                    padding: var(--space-lg);
+                    max-width: 1200px;
+                    margin: 0 auto;
+                }
 
-        .portfolio-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: flex-start;
-          margin-bottom: 4px;
-          border-bottom: 3px solid #1D1D1D;
-          padding-bottom: 12px;
-        }
+                .terminal-header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: flex-start;
+                    padding-bottom: var(--space-md);
+                    border-bottom: 3px solid var(--material-steel);
+                    margin-bottom: var(--space-lg);
+                }
 
-        .logo-text {
-          font-family: var(--font-header);
-          font-weight: 900;
-          font-style: italic;
-          font-size: 1.8rem;
-          line-height: 1;
-        }
-        
-        .version-tag {
-            font-size: 0.6rem;
-            font-weight: 700;
-            color: #E76F51;
-            letter-spacing: 1px;
-        }
+                .brand-group {
+                    display: flex;
+                    flex-direction: column;
+                    gap: var(--space-xs);
+                }
 
-        .balance-display {
-          text-align: right;
-        }
+                .balance-group {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: flex-end;
+                    gap: var(--space-xs);
+                }
 
-        .balance-label {
-          font-family: var(--font-tech);
-          font-size: 0.65rem;
-          color: #8B8B8B;
-          letter-spacing: 1px;
-          display: block;
-        }
+                /* Card Header Row */
+                .card-header-row {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: flex-start;
+                    margin-bottom: var(--space-md);
+                }
 
-        .balance-value {
-          font-family: var(--font-header);
-          font-size: 1.5rem;
-          font-weight: 700;
-          line-height: 1;
-        }
+                .status-group {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 4px;
+                }
 
-        .currency-tag {
-          font-size: 0.8rem;
-          background: #1D1D1D;
-          color: white;
-          padding: 2px 4px;
-          vertical-align: middle;
-        }
+                .status-indicator {
+                    display: flex;
+                    align-items: center;
+                    gap: var(--space-xs);
+                }
 
+                .status-icon {
+                    width: 8px;
+                    height: 8px;
+                    border-radius: 50%;
+                    display: inline-block;
+                }
 
-        .status-indicator {
-          display: flex;
-          font-family: var(--font-tech);
-          font-size: 0.8rem;
-          letter-spacing: 2px;
-        }
+                .status-online {
+                    background: var(--status-teal);
+                    box-shadow: 0 0 8px var(--status-teal);
+                }
 
-        .panel-alert {
-          background: #E63946;
-          color: white;
-          border: 3px solid #1D1D1D;
-        }
+                .status-offline {
+                    background: var(--status-red);
+                    box-shadow: 0 0 8px var(--status-red);
+                }
 
-        .recharge-grid {
-          display: grid;
-          grid-template-columns: 1.2fr 1fr;
-          gap: 12px;
-        }
+                /* Metrics Grid */
+                .metrics-grid {
+                    display: grid;
+                    grid-template-columns: repeat(3, 1fr);
+                    gap: var(--space-sm);
+                }
 
-        .btn-white {
-          background: white;
-          color: #1D1D1D;
-          border: none;
-          font-weight: 900;
-        }
+                .metric-card {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    gap: 4px;
+                    padding: var(--space-sm);
+                    background: var(--neutral-200);
+                    border-radius: var(--radius-sm);
+                    border: 2px solid var(--material-steel);
+                }
 
-        .btn-transparent-white {
-          background: rgba(255,255,255,0.2);
-          color: white;
-          border: 2px solid white;
-          display: flex;
-          flex-direction: column;
-          line-height: 1.2;
-        }
+                /* Help Card */
+                .help-card {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                    gap: var(--space-xs);
+                    cursor: pointer;
+                    transition: all var(--transition-fast);
+                    background: var(--status-yellow) !important;
+                    border-color: var(--material-steel) !important;
+                }
 
-        .stats-bar {
-          display: flex;
-          gap: 8px;
-          padding: 8px 0 12px 0;
-          border-bottom: 3px solid #1D1D1D;
-          align-items: center;
-          margin-bottom: 12px;
-          margin-top: -4px;
-        }
+                .help-card:hover {
+                    transform: translateY(-2px) scale(1.05);
+                }
 
-        .stat-item {
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 2px;
-          color: #1D1D1D;
-        }
+                .help-icon {
+                    width: 48px;
+                    height: 48px;
+                    border-radius: 50%;
+                    background: var(--material-steel);
+                    color: var(--status-yellow);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-family: var(--font-display);
+                    font-weight: var(--weight-black);
+                    font-size: 2rem;
+                }
 
-        .stat-icon {
-          font-size: 1.2rem;
-          color: #1D1D1D;
-        }
+                /* Buffer Status */
+                .buffer-status {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-top: var(--space-sm);
+                    padding-top: var(--space-sm);
+                    border-top: 2px solid var(--neutral-300);
+                }
 
-        .stat-label {
-          font-size: 0.55rem;
-          color: #8B8B8B;
-          letter-spacing: 1px;
-        }
+                /* Protocol Controls */
+                .protocol-controls,
+                .offline-controls {
+                    display: flex;
+                    flex-direction: column;
+                    gap: var(--space-md);
+                }
 
-        .stat-value {
-          font-family: var(--font-mono);
-          font-size: 0.9rem;
-          color: #1D1D1D;
-          font-weight: 700;
-        }
+                .protocol-header-row {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                }
 
-        .help-btn {
-          width: 32px;
-          height: 32px;
-          background: #F4A261;
-          border: 2px solid #1D1D1D;
-          font-weight: 900;
-          font-size: 1rem;
-          cursor: pointer;
-          color: #1D1D1D;
-        }
+                .data-display {
+                    background: var(--neutral-200);
+                    border: 2px inset var(--neutral-300);
+                    border-radius: var(--radius-sm);
+                    padding: var(--space-md);
+                    display: flex;
+                    flex-direction: column;
+                    gap: var(--space-xs);
+                }
 
-        /* Core Header Styles */
-        .core-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            margin-bottom: 12px;
-            padding: 0 4px;
-        }
+                .recharge-buttons {
+                    display: flex;
+                    gap: var(--space-sm);
+                    margin-top: var(--space-md);
+                }
 
-        .header-group {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
+                /* Responsive */
+                @media (max-width: 768px) {
+                    .terminal-section {
+                        padding: var(--space-md);
+                    }
 
-        .header-group.right {
-            align-items: flex-end;
-        }
+                    .terminal-header {
+                        flex-direction: column;
+                        gap: var(--space-md);
+                        align-items: flex-start;
+                    }
 
-        .label {
-            font-family: var(--font-tech);
-            font-size: 0.65rem;
-            letter-spacing: 2px;
-            color: #8B8B8B;
-            text-transform: uppercase;
-        }
+                    .balance-group {
+                        align-items: flex-start;
+                    }
 
-        .value-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            color: #1D1D1D;
-        }
+                    .metrics-grid {
+                        grid-template-columns: 1fr;
+                    }
 
-        .value {
-            font-family: var(--font-header);
-            font-weight: 700;
-            font-size: 1.1rem;
-            line-height: 1;
-        }
-
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-        }
-
-        .status-dot.online {
-            background-color: #2A9D8F;
-            box-shadow: 0 0 8px #2A9D8F;
-            animation: pulse-green 2s infinite;
-        }
-
-        .status-dot.offline {
-            background-color: #E63946;
-        }
-
-        @keyframes pulse-green {
-            0% { opacity: 1; }
-            50% { opacity: 0.5; }
-            100% { opacity: 1; }
-        }
-
-        /* --- New Mining Protocol Styles --- */
-        .operation-controls {
-            padding: 4px;
-        }
-
-        .protocol-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-            padding-bottom: 8px;
-            border-bottom: 1px dashed #1D1D1D;
-        }
-
-        .protocol-title {
-            font-family: var(--font-tech);
-            font-size: 0.75rem;
-            font-weight: 700;
-            color: #1D1D1D;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            letter-spacing: 1px;
-        }
-
-        .blink-dot {
-            width: 6px;
-            height: 6px;
-            background: #2A9D8F;
-            border-radius: 50%;
-            animation: pulse-green 1s infinite;
-        }
-
-        .protocol-stats {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            line-height: 1;
-        }
-
-        .stat-label {
-            font-size: 0.5rem;
-            color: #888;
-            font-weight: 700;
-        }
-        
-        .stat-val {
-            font-size: 0.8rem;
-            font-weight: 700;
-            color: #1D1D1D;
-        }
-
-        .protocol-display {
-            background: #D6CFC0;
-            border: 2px inset #FFF;
-            padding: 8px;
-            margin-bottom: 12px;
-            font-family: var(--font-mono);
-        }
-
-        .display-label {
-            display: block;
-            font-size: 0.55rem;
-            color: #555;
-            font-weight: 700;
-            margin-bottom: 2px;
-        }
-
-        .display-value {
-            font-size: 1.4rem;
-            font-weight: 700;
-            color: #1D1D1D;
-        }
-
-        .unit {
-            font-size: 0.8rem;
-            opacity: 0.6;
-        }
-
-        .btn-hazard {
-            width: 100%;
-            position: relative;
-            background: #E63946;
-            color: #FFF;
-            border: 3px solid #1D1D1D;
-            height: 56px;
-            overflow: hidden;
-            cursor: pointer;
-            box-shadow: 4px 4px 0 #1D1D1D;
-            transition: transform 0.1s, box-shadow 0.1s;
-        }
-
-        .btn-hazard:active {
-            transform: translate(2px, 2px);
-            box-shadow: 2px 2px 0 #1D1D1D;
-        }
-
-        .btn-hazard:disabled {
-            background: #555;
-            cursor: not-allowed;
-            opacity: 0.7;
-        }
-
-        .hazard-stripes {
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: repeating-linear-gradient(
-                45deg,
-                rgba(0,0,0,0.1),
-                rgba(0,0,0,0.1) 10px,
-                transparent 10px,
-                transparent 20px
-            );
-        }
-
-        .btn-content {
-            position: relative;
-            font-family: var(--font-header);
-            font-weight: 900;
-            font-size: 1.1rem;
-            z-index: 1;
-            letter-spacing: 1px;
-            text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
-        }
-
-        .btn-overdrive {
-            margin-top: 12px;
-            width: 100%;
-            background: #1D1D1D;
-            border: 2px solid #F4A261;
-            color: #F4A261;
-            padding: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            cursor: pointer;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .btn-overdrive::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(244, 162, 97, 0.05);
-        }
-
-        .overdrive-text {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            text-align: left;
-        }
-
-        .overdrive-text .main {
-            font-weight: 900;
-            font-size: 0.9rem;
-            letter-spacing: 1px;
-        }
-
-        .overdrive-text .sub {
-            font-size: 0.6rem;
-            opacity: 0.8;
-        }
-
-        .overdrive-active-display {
-            margin-top: 8px;
-            text-align: center;
-            background: rgba(244, 162, 97, 0.1);
-            border: 1px solid #F4A261;
-            padding: 4px;
-            color: #F4A261;
-            font-size: 0.7rem;
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-
-        .blink {
-            animation: blink 1s step-end infinite;
-        }
-
-        @keyframes blink {
-            50% { opacity: 0; }
-        }
-
-        .timer {
-            font-weight: 700;
-        }
-      `}</style>
+                    .recharge-buttons {
+                        flex-direction: column;
+                    }
+                }
+            `}</style>
         </div>
     );
 };

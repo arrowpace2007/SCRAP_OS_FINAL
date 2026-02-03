@@ -1,0 +1,376 @@
+/* ============================================
+   SCRAP.OS Industrial Materiality System
+   Raw Steel Buttons, Glassmorphism, Refraction
+   ============================================ */
+
+/* ----------------------------------------
+   Raw Steel Buttons (Primary Actions)
+   ---------------------------------------- */
+
+.btn-steel {
+    /* Base Styling */
+    background: linear-gradient(135deg, #2A2A2A 0%, #1D1D1D 100%);
+    border: 3px solid var(--material-steel);
+    border-radius: var(--radius-md);
+    color: var(--material-chrome);
+    font-family: var(--font-ui);
+    font-weight: var(--weight-bold);
+    font-size: var(--text-base);
+    padding: var(--space-md) var(--space-lg);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+
+    /* Inner Glow (Material Honesty) */
+    box-shadow:
+        inset 0 1px 2px rgba(255, 255, 255, 0.1),
+        var(--shadow-md);
+
+    /* Smooth Transitions */
+    transition:
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast),
+        background var(--transition-fast);
+}
+
+/* Shine Effect on Hover */
+.btn-steel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg,
+            transparent,
+            rgba(255, 255, 255, 0.2),
+            transparent);
+    transition: left var(--transition-base);
+}
+
+.btn-steel:hover::before {
+    left: 100%;
+}
+
+.btn-steel:hover {
+    transform: translateY(-1px);
+    box-shadow:
+        inset 0 1px 3px rgba(255, 255, 255, 0.15),
+        var(--shadow-lg);
+}
+
+.btn-steel:active {
+    transform: translateY(0);
+    box-shadow:
+        inset 0 2px 4px rgba(0, 0, 0, 0.2),
+        var(--shadow-sm);
+}
+
+.btn-steel:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ----------------------------------------
+   Button Variants by Status
+   ---------------------------------------- */
+
+/* Critical Action (Red - Withdrawals, Hazards) */
+.btn-steel--red {
+    background: linear-gradient(135deg, #D63545 0%, var(--status-red) 100%);
+    border-color: var(--material-steel);
+    box-shadow:
+        inset 0 1px 2px rgba(255, 255, 255, 0.15),
+        var(--shadow-md),
+        var(--glow-red);
+}
+
+.btn-steel--red:hover {
+    box-shadow:
+        inset 0 1px 3px rgba(255, 255, 255, 0.2),
+        var(--shadow-lg),
+        var(--glow-red);
+}
+
+/* Success Action (Teal - Claims, Active States) */
+.btn-steel--teal {
+    background: linear-gradient(135deg, #2AB89F 0%, var(--status-teal) 100%);
+    border-color: var(--material-steel);
+    box-shadow:
+        inset 0 1px 2px rgba(255, 255, 255, 0.15),
+        var(--shadow-md),
+        var(--glow-teal);
+}
+
+.btn-steel--teal:hover {
+    box-shadow:
+        inset 0 1px 3px rgba(255, 255, 255, 0.2),
+        var(--shadow-lg),
+        var(--glow-teal);
+}
+
+/* Energy/Speed Action (Yellow - Overdrive, Boosts) */
+.btn-steel--yellow {
+    background: linear-gradient(135deg, #F6B079 0%, var(--status-yellow) 100%);
+    border-color: var(--material-steel);
+    color: var(--material-steel);
+    box-shadow:
+        inset 0 1px 2px rgba(255, 255, 255, 0.15),
+        var(--shadow-md),
+        var(--glow-yellow);
+}
+
+.btn-steel--yellow:hover {
+    box-shadow:
+        inset 0 1px 3px rgba(255, 255, 255, 0.2),
+        var(--shadow-lg),
+        var(--glow-yellow);
+}
+
+/* ----------------------------------------
+   Hazard Stripe Button (Transfer/Critical)
+   ---------------------------------------- */
+
+.btn-hazard {
+    width: 100%;
+    position: relative;
+    background: var(--status-red);
+    color: var(--material-chrome);
+    border: 3px solid var(--material-steel);
+    border-radius: var(--radius-md);
+    padding: var(--space-lg);
+    overflow: hidden;
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-weight: var(--weight-black);
+    font-size: var(--text-xl);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+
+    /* Bold Shadow */
+    box-shadow: 4px 4px 0 var(--material-steel);
+
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+/* Hazard Diagonal Stripes */
+.btn-hazard::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(45deg,
+            rgba(0, 0, 0, 0.1),
+            rgba(0, 0, 0, 0.1) 10px,
+            transparent 10px,
+            transparent 20px);
+    pointer-events: none;
+}
+
+.btn-hazard:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--material-steel);
+}
+
+.btn-hazard:disabled {
+    background: var(--neutral-500);
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* ----------------------------------------
+   Status Icons with Refraction Highlights
+   (Chrome/Aluminum Effect)
+   ---------------------------------------- */
+
+.status-icon {
+    position: relative;
+    display: inline-block;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+/* Refraction Highlight (Top-left shine) */
+.status-icon::after {
+    content: '';
+    position: absolute;
+    top: 10%;
+    left: 20%;
+    width: 30%;
+    height: 40%;
+    background: linear-gradient(135deg,
+            rgba(255, 255, 255, 0.8) 0%,
+            rgba(255, 255, 255, 0.4) 40%,
+            transparent 60%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+/* ----------------------------------------
+   Glassmorphism Cards (Frosted Glass)
+   ---------------------------------------- */
+
+.glass-card {
+    background: var(--material-frosted);
+    backdrop-filter: blur(12px) saturate(120%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: var(--radius-card);
+    box-shadow:
+        var(--shadow-lg),
+        0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+}
+
+.glass-card--dark {
+    background: rgba(29, 29, 29, 0.6);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* ----------------------------------------
+   Progress Bars as Geometric Blocks
+   (Determinate Bars - Vigorous Simplicity)
+   ---------------------------------------- */
+
+.progress-bar {
+    width: 100%;
+    height: 24px;
+    background: var(--neutral-200);
+    border: 2px solid var(--material-steel);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    position: relative;
+}
+
+.progress-bar__fill {
+    height: 100%;
+    background: var(--status-teal);
+    transition: width var(--transition-base) var(--ease-default);
+    position: relative;
+}
+
+/* Animated Shimmer on Progress */
+.progress-bar__fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 50%;
+    background: linear-gradient(90deg,
+            transparent,
+            rgba(255, 255, 255, 0.3),
+            transparent);
+    animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+    0% {
+        transform: translateX(-100%);
+    }
+
+    100% {
+        transform: translateX(200%);
+    }
+}
+
+/* Progress Variants */
+.progress-bar__fill--red {
+    background: var(--status-red);
+}
+
+.progress-bar__fill--yellow {
+    background: var(--status-yellow);
+}
+
+/* ----------------------------------------
+   Micro-interactions (Ripple Effect)
+   ---------------------------------------- */
+
+.ripple {
+    position: relative;
+    overflow: hidden;
+}
+
+.ripple::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.ripple:active::after {
+    width: 300px;
+    height: 300px;
+}
+
+/* ----------------------------------------
+   Loading Spinner (Industrial)
+   ---------------------------------------- */
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid var(--neutral-300);
+    border-top-color: var(--status-teal);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ----------------------------------------
+   Blink/Pulse Animations
+   ---------------------------------------- */
+
+.blink {
+    animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+.pulse {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.6;
+    }
+}
+
+/* ----------------------------------------
+   Responsive Adjustments
+   ---------------------------------------- */
+
+@media (max-width: 768px) {
+    .btn-steel {
+        padding: var(--space-sm) var(--space-md);
+        font-size: var(--text-sm);
+    }
+
+    .btn-hazard {
+        padding: var(--space-md);
+        font-size: var(--text-lg);
+    }
+}

@@ -1,0 +1,250 @@
+/* ============================================
+   SCRAP.OS Professional Bento Grid System
+   8px Modular Architecture
+   ============================================ */
+
+/* ----------------------------------------
+   Base Grid Container
+   ---------------------------------------- */
+
+.bento-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--grid-gap-lg);
+    padding: var(--space-lg);
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* ----------------------------------------
+   Professional Bento Card
+   ---------------------------------------- */
+
+.bento-card {
+    background: var(--material-concrete);
+    border: 3px solid var(--material-steel);
+    border-radius: var(--radius-card);
+    padding: var(--space-lg);
+    position: relative;
+    overflow: hidden;
+
+    /* Grainy Tonal Texture for Industrial Materiality */
+    background-image: var(--texture-grain);
+    background-blend-mode: overlay;
+
+    /* Subtle Shadow for Depth */
+    box-shadow: var(--shadow-md);
+
+    /* Smooth Transitions */
+    transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.bento-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* ----------------------------------------
+   Hierarchy through Scaling
+   Professional Modular Grid Layouts
+   ---------------------------------------- */
+
+/* Double-width card (spans 2 columns) */
+.bento-card--double {
+    grid-column: span 2;
+}
+
+/* Tall card (spans 2 rows) */
+.bento-card--tall {
+    grid-row: span 2;
+}
+
+/* Hero card (2x2 grid space) */
+.bento-card--hero {
+    grid-column: span 2;
+    grid-row: span 2;
+}
+
+/* ----------------------------------------
+   Card Variants by Function
+   ---------------------------------------- */
+
+/* Primary Action Card (Terminal/Mining) */
+.bento-card--primary {
+    background: linear-gradient(135deg, var(--material-concrete) 0%, var(--neutral-200) 100%);
+    border-color: var(--status-teal);
+    border-width: 3px;
+}
+
+/* Alert/Critical Card (Offline/Warning) */
+.bento-card--alert {
+    background: var(--status-red);
+    color: var(--material-chrome);
+    border-color: var(--material-steel);
+}
+
+/* Data Display Card (Stats/Metrics) */
+.bento-card--data {
+    background: var(--neutral-100);
+    border: 2px solid var(--neutral-300);
+}
+
+/* ----------------------------------------
+   Glassmorphism for Modals & Overlays
+   ---------------------------------------- */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal-backdrop);
+
+    /* Frosted Glass Effect */
+    backdrop-filter: blur(12px) saturate(120%);
+    background: rgba(29, 29, 29, 0.75);
+
+    /* Smooth Fade-in */
+    animation: fade-in var(--transition-base) var(--ease-default);
+}
+
+.modal-content {
+    position: relative;
+    background: var(--material-frosted);
+    border: 2px solid var(--material-chrome);
+    border-radius: var(--radius-card);
+    padding: var(--space-xl);
+    max-width: 90vw;
+    max-height: 90vh;
+    overflow-y: auto;
+
+    /* Glassmorphism Enhancement */
+    backdrop-filter: blur(20px);
+    box-shadow: var(--shadow-xl), 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+
+    /* Pop-in Animation */
+    animation: scale-in var(--transition-base) var(--ease-default);
+}
+
+/* ----------------------------------------
+   Grid Helper Classes
+   ---------------------------------------- */
+
+/* Uniform Gap Modifiers */
+.gap-xs {
+    gap: var(--space-xs);
+}
+
+.gap-sm {
+    gap: var(--space-sm);
+}
+
+.gap-md {
+    gap: var(--space-md);
+}
+
+.gap-lg {
+    gap: var(--space-lg);
+}
+
+.gap-xl {
+    gap: var(--space-xl);
+}
+
+/* Padding Modifiers */
+.p-xs {
+    padding: var(--space-xs);
+}
+
+.p-sm {
+    padding: var(--space-sm);
+}
+
+.p-md {
+    padding: var(--space-md);
+}
+
+.p-lg {
+    padding: var(--space-lg);
+}
+
+.p-xl {
+    padding: var(--space-xl);
+}
+
+/* ----------------------------------------
+   Geometric Abstraction Classes
+   (Bauhaus Vorkurs: Circle, Square, Triangle)
+   ---------------------------------------- */
+
+.shape-square {
+    /* Stability and Form - Used for TERMINAL/BANK */
+    border-radius: var(--radius-sm);
+}
+
+.shape-circle {
+    /* Unity and Movement - Used for ARCADE/NETWORK */
+    border-radius: var(--radius-card);
+}
+
+.shape-triangle {
+    /* Progression and Balance - Used for BOOST */
+    clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+}
+
+/* ----------------------------------------
+   Animations
+   ---------------------------------------- */
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes scale-in {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes slide-up {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ----------------------------------------
+   Responsive Grid Breakpoints
+   ---------------------------------------- */
+
+@media (max-width: 768px) {
+    .bento-container {
+        grid-template-columns: 1fr;
+        gap: var(--grid-gap);
+        padding: var(--space-md);
+    }
+
+    /* Reset span modifiers on mobile */
+    .bento-card--double,
+    .bento-card--tall,
+    .bento-card--hero {
+        grid-column: span 1;
+        grid-row: span 1;
+    }
+}
