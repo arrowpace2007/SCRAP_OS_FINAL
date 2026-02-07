@@ -2,13 +2,10 @@
 
 import { FC, useState } from "react";
 import { GameState } from "@/lib/gameConfig";
+import { CoreUnit } from "@/components/CoreUnit";
 import { HowToPlayModal } from "@/components/HowToPlayModal";
+import { IconBattery, IconGraph, IconStorage, IconBolt } from "@/components/TechnicalIcons";
 import { ClaimModal } from "@/components/ClaimModal";
-
-/* 
-  RADICAL REDESIGN: THE CONSTRUCTOR
-  A Neo-Constructivist Poster Interface
-*/
 
 interface LabSectionProps {
     gameState: GameState;
@@ -28,173 +25,143 @@ export const LabSection: FC<LabSectionProps> = ({
     const [showHowToPlay, setShowHowToPlay] = useState(false);
     const [showClaimModal, setShowClaimModal] = useState(false);
 
-    const isOverdriveActive = gameState.overdriveEndTime ? gameState.overdriveEndTime > Date.now() : false;
-    const currentSpeed = levelConfig.coinRate * (isOverdriveActive ? 2 : 1);
     const bufferPercent = Math.min((gameState.currentCoins / levelConfig.capacity) * 100, 100);
 
     return (
-        <div className="poster-grid">
-            {/* ROW 1: THE HEADLINE (Massive Vertical Text on Mobile, Horizontal on Desktop) */}
-            <div className="poster-cell col-span-12" style={{ borderBottom: "var(--border-ink)", padding: "var(--space-xl) var(--space-lg)" }}>
-                <h1 className="type-massive">
-                    SCRAP
-                    <br />
-                    <span style={{ color: "var(--color-red)" }}>.OS</span>
-                </h1>
-                <div className="label-vertical">SYSTEM_V1.0</div>
+        <div className="lab-section">
+            {/* 1. Header */}
+            <header className="top-header">
+                <div className="brand">
+                    <h1 className="logo">SCRAP.OS</h1>
+                    <span className="version">SYSTEM V.1.0</span>
+                </div>
+                <div className="balance-display">
+                    <span className="balance-label">OPERATOR BALANCE</span>
+                    <div className="balance-value">
+                        <span className="amount">{gameState.totalCoins.toFixed(2)}</span>
+                        <span className="pts-badge">PTS</span>
+                    </div>
+                </div>
+            </header>
+
+            {/* 2. Server Restoration Bar */}
+            <div className="restoration-panel">
+                <div className="restoration-header">
+                    <span>SERVER RESTORATION</span>
+                    <span>42%</span>
+                </div>
+                <div className="restoration-track">
+                    <div className="restoration-fill" style={{ width: '42%' }}></div>
+                </div>
             </div>
 
-            {/* ROW 2: THE MACHINE VISUALIZATION (Left) & STATS (Right) */}
-
-            {/* The Constructor Unit (Abstract Geometric Art) */}
-            <div className="poster-cell col-span-12 md:col-span-8" style={{ minHeight: "400px", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", position: "relative" }}>
-                <div style={{ position: "absolute", top: "var(--space-md)", left: "var(--space-md)", fontFamily: "var(--font-mono)", fontSize: "12px" }}>
-                    FIGURE_01: THE_CONSTRUCTOR
+            {/* 3. Stats Row */}
+            <div className="stats-row">
+                <div className="stat-item">
+                    <IconBattery size={24} />
+                    <span className="stat-label">POWER CELL</span>
+                    <span className="stat-value">{gameState.isAwake ? `${(gameState.wakeTimeRemaining / 60).toFixed(0)}m` : '0m'}</span>
                 </div>
+                <div className="stat-item">
+                    <IconGraph size={24} />
+                    <span className="stat-label">OVERCLOCK</span>
+                    <span className="stat-value">{levelConfig.coinRate}/S</span>
+                </div>
+                <div className="stat-item">
+                    <IconStorage size={24} />
+                    <span className="stat-label">BUFFER</span>
+                    <span className="stat-value">{levelConfig.capacity}</span>
+                </div>
+                <button className="help-btn" onClick={() => setShowHowToPlay(true)}>?</button>
+            </div>
 
-                {/* Geometric Composition */}
-                <div style={{ position: "relative", width: "260px", height: "260px" }}>
-                    {/* Circle (Base) */}
-                    <div style={{
-                        position: "absolute",
-                        inset: 0,
-                        border: "var(--border-ink)",
-                        borderRadius: "50%",
-                        background: gameState.isAwake ? "var(--color-paper-light)" : "var(--color-ink)",
-                        transition: "all 0.5s ease"
-                    }}></div>
-
-                    {/* Triangle (Active Indicator) - Rotates */}
-                    <div style={{
-                        position: "absolute",
-                        top: "50%", left: "50%",
-                        width: 0, height: 0,
-                        borderLeft: "60px solid transparent",
-                        borderRight: "60px solid transparent",
-                        borderBottom: "120px solid var(--color-red)",
-                        transform: `translate(-50%, -50%) rotate(${gameState.isAwake ? '0deg' : '180deg'})`,
-                        transition: "transform 0.5s cubic-bezier(0.3, 1.5, 0.7, 1)",
-                        opacity: gameState.isAwake ? 1 : 0.5,
-                        filter: "mix-blend-mode: multiply"
-                    }}>
-                        {gameState.isAwake && (
-                            <div className="animate-spin-slow" style={{
-                                position: "absolute", top: "40px", left: "-20px", width: "40px", height: "40px",
-                                background: "var(--color-yellow)", borderRadius: "50%"
-                            }}></div>
-                        )}
+            {/* 4. Main Machine Panel */}
+            <div className="machine-panel">
+                <div className="panel-status-row">
+                    <div className="status-block">
+                        <span className="status-label">SYSTEM STATUS</span>
+                        <div className="status-value">
+                            <span className={`status-dot ${gameState.isAwake ? 'online' : 'offline'}`}></span>
+                            <span className="status-text">{gameState.isAwake ? 'ONLINE' : 'OFFLINE'}</span>
+                        </div>
                     </div>
-
-                    {/* Square (Buffer Fill) - Scales */}
-                    <div style={{
-                        position: "absolute",
-                        bottom: "-20px", right: "-20px",
-                        width: "100px", height: "100px",
-                        background: "var(--color-blue)",
-                        transform: `scale(${bufferPercent / 100})`,
-                        transformOrigin: "bottom right",
-                        transition: "transform 0.3s ease",
-                        zIndex: 10
-                    }}>
-                        <div style={{ color: "white", padding: "4px", fontSize: "10px", fontFamily: "var(--font-mono)" }}>
-                            {Math.floor(bufferPercent)}%
+                    <div className="status-block right">
+                        <span className="status-label">POWER STATUS</span>
+                        <div className="status-value">
+                            <IconBattery size={16} />
+                            <span className="status-text">{gameState.isAwake ? 'ACTIVE' : 'DRAINED'}</span>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            {/* The Data Column */}
-            <div className="poster-cell col-span-12 md:col-span-4" style={{ display: "flex", flexDirection: "column", gap: "var(--space-lg)", background: "var(--color-paper-light)" }}>
-
-                {/* Metric 1: Balance */}
-                <div>
-                    <span className="ui-label" style={{ fontFamily: "var(--font-mono)", fontSize: "12px", letterSpacing: "1px" }}>OPERATOR_BALANCE</span>
-                    <div className="type-super" style={{ fontSize: "2.5rem" }}>
-                        {gameState.totalCoins.toFixed(2)}
-                    </div>
-                    <div style={{ height: "4px", width: "100%", background: "var(--color-ink)", marginTop: "8px" }}></div>
+                {/* Robot Frame - UNCHANGED */}
+                <div className="robot-frame">
+                    <div className="robot-label">{gameState.isAwake ? '● ONLINE' : '● OFFLINE'}</div>
+                    <CoreUnit
+                        isAwake={gameState.isAwake}
+                        currentCoins={gameState.currentCoins}
+                        capacity={levelConfig.capacity}
+                        isOverdriveActive={gameState.overdriveEndTime ? gameState.overdriveEndTime > Date.now() : false}
+                    />
                 </div>
 
-                {/* Metric 2: Rate */}
-                <div>
-                    <span className="ui-label" style={{ fontFamily: "var(--font-mono)", fontSize: "12px", letterSpacing: "1px" }}>PRODUCTION_RATE</span>
-                    <div className="type-super" style={{ fontSize: "1.5rem", color: "var(--color-blue)" }}>
-                        {currentSpeed.toFixed(3)} /S
+                {/* Capacity Meter */}
+                <div className="capacity-meter">
+                    <div className="meter-header">
+                        <span>EXT. CAPACITY</span>
+                        <span>{bufferPercent.toFixed(0)}%</span>
+                    </div>
+                    <div className="meter-track">
+                        <div className="meter-fill" style={{ width: `${bufferPercent}%` }}></div>
+                        <div className="meter-empty" style={{ width: `${100 - bufferPercent}%` }}></div>
                     </div>
                 </div>
 
-                {/* Metric 3: Time */}
-                <div>
-                    <span className="ui-label" style={{ fontFamily: "var(--font-mono)", fontSize: "12px", letterSpacing: "1px" }}>POWER_CELL</span>
-                    <div className="type-super" style={{ fontSize: "1.5rem", color: gameState.isAwake ? "var(--color-ink)" : "var(--color-red)" }}>
-                        {gameState.isAwake ? `${Math.ceil(gameState.wakeTimeRemaining / 60)} MIN` : "DRAINED"}
-                    </div>
+                <div className="buffer-footer">
+                    <span>BUFFER: {gameState.currentCoins.toFixed(2)}/{levelConfig.capacity.toFixed(2)} PTS</span>
+                    <span>{bufferPercent.toFixed(0)}%</span>
                 </div>
             </div>
 
-            {/* ROW 3: CONTROLS (The Ribbons) */}
-            <div className="poster-cell col-span-12" style={{ padding: 0, display: "flex", flexDirection: "column" }}>
-
-                {gameState.isAwake ? (
-                    <>
-                        <button
-                            className="btn-ribbon primary"
-                            style={{ width: "100%", justifyContent: "space-between" }}
-                            onClick={() => setShowClaimModal(true)}
-                            disabled={gameState.currentCoins <= 0}
-                        >
-                            <span>CONSTRUCT_TRANSFER</span>
-                            <span>→</span>
+            {/* 5. Control Panel */}
+            {gameState.isAwake ? (
+                <button
+                    className="btn-primary extract-btn"
+                    disabled={gameState.currentCoins <= 0}
+                    onClick={() => setShowClaimModal(true)}
+                >
+                    EXTRACT TO WALLET
+                </button>
+            ) : (
+                <div className="alert-panel">
+                    <h2 className="alert-title">POWER CELL DRAINED</h2>
+                    <p className="alert-subtitle">SYSTEM OFFLINE • RECHARGE REQUIRED</p>
+                    <div className="alert-actions">
+                        <button className="btn-watch-ad" onClick={() => onWakeUp('ad')}>
+                            <IconBolt size={16} />WATCH AD
                         </button>
-
-                        {/* Overdrive Ribbon */}
-                        {onOverdrive && (!gameState.overdriveEndTime || gameState.overdriveEndTime <= Date.now()) && (
-                            <button
-                                className="btn-ribbon hazard"
-                                style={{ width: "100%", justifyContent: "space-between", borderTop: "2px solid var(--color-ink)" }}
-                                onClick={onOverdrive}
-                            >
-                                <span>ENGAGE_OVERDRIVE // 2X</span>
-                                <span>⚡</span>
-                            </button>
-                        )}
-                        {gameState.overdriveEndTime && gameState.overdriveEndTime > Date.now() && (
-                            <div className="btn-ribbon hazard" style={{ width: "100%", justifyContent: "center", borderTop: "2px solid var(--color-ink)", cursor: "default" }}>
-                                OVERDRIVE ACTIVE ({((gameState.overdriveEndTime - Date.now()) / 1000 / 60).toFixed(0)}M)
-                            </div>
-                        )}
-                    </>
-                ) : (
-                    /* Offline State - Massive Red Block */
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr" }}>
-                        <button
-                            className="btn-ribbon primary"
-                            style={{ height: "100px", borderRight: "2px solid var(--color-ink)" }}
-                            onClick={() => onWakeUp("ad")}
-                        >
-                            RECHARGE (AD)
-                        </button>
-                        <button
-                            className="btn-ribbon action"
-                            style={{ height: "100px" }}
-                            onClick={() => onWakeUp("coins")}
-                        >
-                            PAY {(gameState.level * 10).toFixed(0)} PTS
+                        <button className="btn-pay-fee" onClick={() => onWakeUp('coins')}>
+                            <span>PAY</span>
+                            <span>RECHARGE</span>
+                            <span>FEE</span>
+                            <span className="fee-amount">{gameState.level * 10} PTS</span>
                         </button>
                     </div>
-                )}
-            </div>
+                </div>
+            )}
 
-            {/* Help Marker */}
-            <div
-                className="poster-cell col-span-12"
-                style={{ textAlign: "center", cursor: "pointer", borderBottom: "none", background: "var(--color-yellow)" }}
-                onClick={() => setShowHowToPlay(true)}
-            >
-                <span style={{ fontFamily: "var(--font-poster)", fontWeight: "bold", fontSize: "14px" }}>GUIDE_V1.0</span>
-            </div>
+            {/* 6. Overclock (Optional) */}
+            {onOverdrive && gameState.isAwake && (!gameState.overdriveEndTime || gameState.overdriveEndTime <= Date.now()) && (
+                <button className="btn-overclock" onClick={onOverdrive}>
+                    <IconBolt size={16} /> ACTIVATE OVERCLOCK (2X)
+                </button>
+            )}
+            {gameState.overdriveEndTime && gameState.overdriveEndTime > Date.now() && (
+                <div className="overclock-active">
+                    OVERCLOCK ACTIVE // 200% EFFICIENCY
+                </div>
+            )}
 
-            {/* Modals reuse existing logic but will need styling updates later */}
             <HowToPlayModal isOpen={showHowToPlay} onClose={() => setShowHowToPlay(false)} />
             <ClaimModal
                 isOpen={showClaimModal}
@@ -207,12 +174,315 @@ export const LabSection: FC<LabSectionProps> = ({
             />
 
             <style jsx>{`
-                .animate-spin-slow {
-                    animation: spin 3s linear infinite;
+                .lab-section {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 16px;
+                    padding: 12px 8px 100px 8px;
                 }
-                @keyframes spin {
-                    from { transform: rotate(0deg); }
-                    to { transform: rotate(360deg); }
+
+                /* --- HEADER --- */
+                .top-header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: flex-start;
+                }
+                .logo {
+                    font-family: var(--font-poster);
+                    font-size: 1.8rem;
+                    font-style: italic;
+                    color: var(--color-ink);
+                    margin: 0;
+                    line-height: 1;
+                }
+                .version {
+                    font-family: var(--font-mono);
+                    font-size: 0.65rem;
+                    color: #E87A00;
+                    font-weight: bold;
+                    letter-spacing: 1px;
+                }
+                .balance-display {
+                    text-align: right;
+                }
+                .balance-label {
+                    font-family: var(--font-mono);
+                    font-size: 0.55rem;
+                    color: #888;
+                    letter-spacing: 0.5px;
+                    display: block;
+                }
+                .balance-value {
+                    display: flex;
+                    align-items: center;
+                    gap: 4px;
+                }
+                .amount {
+                    font-family: var(--font-poster);
+                    font-size: 1.4rem;
+                    line-height: 1;
+                }
+                .pts-badge {
+                    background: var(--color-ink);
+                    color: white;
+                    font-family: var(--font-mono);
+                    font-size: 0.55rem;
+                    padding: 2px 4px;
+                    font-weight: bold;
+                }
+
+                /* --- RESTORATION BAR --- */
+                .restoration-panel {
+                    background: #F5F0E6;
+                    border: 1px solid #DDD;
+                    padding: 8px 12px;
+                }
+                .restoration-header {
+                    display: flex;
+                    justify-content: space-between;
+                    font-family: var(--font-mono);
+                    font-size: 0.65rem;
+                    font-weight: bold;
+                    color: #555;
+                    margin-bottom: 6px;
+                }
+                .restoration-track {
+                    height: 12px;
+                    background: #E0DDD5;
+                    overflow: hidden;
+                }
+                .restoration-fill {
+                    height: 100%;
+                    background: linear-gradient(90deg, #E87A00, #F5A524);
+                }
+
+                /* --- STATS ROW --- */
+                .stats-row {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    padding: 0 4px;
+                }
+                .stat-item {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    gap: 2px;
+                    color: #888;
+                }
+                .stat-label {
+                    font-family: var(--font-mono);
+                    font-size: 0.5rem;
+                    color: #AAA;
+                    letter-spacing: 0.5px;
+                }
+                .stat-value {
+                    font-family: var(--font-mono);
+                    font-size: 0.8rem;
+                    font-weight: bold;
+                    color: var(--color-ink);
+                }
+                .help-btn {
+                    width: 36px;
+                    height: 36px;
+                    background: #F5C518;
+                    border: 2px solid var(--color-ink);
+                    font-family: var(--font-poster);
+                    font-size: 1.2rem;
+                    cursor: pointer;
+                }
+
+                /* --- MACHINE PANEL --- */
+                .machine-panel {
+                    background: white;
+                    border: 2px solid var(--color-ink);
+                    padding: 12px;
+                }
+                .panel-status-row {
+                    display: flex;
+                    justify-content: space-between;
+                    margin-bottom: 12px;
+                }
+                .status-block { }
+                .status-block.right { text-align: right; }
+                .status-label {
+                    font-family: var(--font-mono);
+                    font-size: 0.55rem;
+                    color: #999;
+                    letter-spacing: 1px;
+                    display: block;
+                    margin-bottom: 4px;
+                }
+                .status-value {
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                }
+                .status-block.right .status-value {
+                    justify-content: flex-end;
+                }
+                .status-dot {
+                    width: 10px;
+                    height: 10px;
+                    border-radius: 50%;
+                }
+                .status-dot.online { background: #06D6A0; }
+                .status-dot.offline { background: #D93025; }
+                .status-text {
+                    font-family: var(--font-poster);
+                    font-size: 1.1rem;
+                }
+
+                .robot-frame {
+                    background: #D0D0D0;
+                    border: 2px solid #888;
+                    padding: 16px 8px;
+                    position: relative;
+                }
+                .robot-label {
+                    position: absolute;
+                    top: 8px;
+                    left: 8px;
+                    font-family: var(--font-mono);
+                    font-size: 0.6rem;
+                    background: #444;
+                    color: white;
+                    padding: 2px 6px;
+                }
+
+                .capacity-meter {
+                    margin-top: 12px;
+                    background: white;
+                    border: 1px solid #AAA;
+                    padding: 6px;
+                }
+                .meter-header {
+                    display: flex;
+                    justify-content: space-between;
+                    font-family: var(--font-mono);
+                    font-size: 0.6rem;
+                    color: #666;
+                    margin-bottom: 4px;
+                }
+                .meter-track {
+                    display: flex;
+                    height: 14px;
+                    border: 1px solid #888;
+                    background: #EEE;
+                }
+                .meter-fill {
+                    height: 100%;
+                    background: repeating-linear-gradient(
+                        -45deg,
+                        #D93025,
+                        #D93025 4px,
+                        #B02020 4px,
+                        #B02020 8px
+                    );
+                }
+                .meter-empty {
+                    height: 100%;
+                    background: #EEE;
+                }
+
+                .buffer-footer {
+                    display: flex;
+                    justify-content: space-between;
+                    font-family: var(--font-poster);
+                    font-size: 0.9rem;
+                    margin-top: 8px;
+                }
+
+                /* --- BUTTONS --- */
+                .btn-primary {
+                    width: 100%;
+                    padding: 16px;
+                    background: var(--color-ink);
+                    color: white;
+                    border: none;
+                    font-family: var(--font-poster);
+                    font-size: 1.1rem;
+                    cursor: pointer;
+                }
+                .btn-primary:disabled {
+                    background: #CCC;
+                    cursor: not-allowed;
+                }
+
+                /* Alert Panel (when offline) */
+                .alert-panel {
+                    background: #D93025;
+                    color: white;
+                    padding: 16px;
+                }
+                .alert-title {
+                    font-family: var(--font-poster);
+                    font-size: 1.3rem;
+                    margin: 0 0 4px 0;
+                }
+                .alert-subtitle {
+                    font-family: var(--font-mono);
+                    font-size: 0.7rem;
+                    opacity: 0.9;
+                    margin: 0 0 16px 0;
+                }
+                .alert-actions {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 12px;
+                }
+                .btn-watch-ad {
+                    background: white;
+                    color: var(--color-ink);
+                    border: none;
+                    padding: 12px;
+                    font-family: var(--font-poster);
+                    font-size: 0.9rem;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 6px;
+                    cursor: pointer;
+                }
+                .btn-pay-fee {
+                    background: transparent;
+                    border: 2px solid white;
+                    color: white;
+                    padding: 8px;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    font-family: var(--font-poster);
+                    font-size: 0.7rem;
+                    cursor: pointer;
+                }
+                .fee-amount {
+                    font-size: 0.9rem;
+                    margin-top: 4px;
+                }
+
+                /* Overclock */
+                .btn-overclock {
+                    width: 100%;
+                    padding: 12px;
+                    background: #FFF8E7;
+                    border: 2px solid var(--color-ink);
+                    font-family: var(--font-poster);
+                    font-size: 0.9rem;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 8px;
+                    cursor: pointer;
+                }
+                .overclock-active {
+                    background: #F5A524;
+                    color: white;
+                    padding: 10px;
+                    text-align: center;
+                    font-family: var(--font-mono);
+                    font-size: 0.75rem;
+                    font-weight: bold;
                 }
             `}</style>
         </div>

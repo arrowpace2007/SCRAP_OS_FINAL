@@ -29,15 +29,21 @@ export const DailyRewardModal: FC<DailyRewardModalProps> = ({
     const todayReward = STREAK_REWARDS_30[currentDayIndex];
     const randomMultiplier = AD_MULTIPLIERS[Math.floor(Math.random() * AD_MULTIPLIERS.length)];
 
-    const handleClaimClick = () => {
-        // Show multiplier phase immediately - no ad required for base claim
+    const handleClaimClick = async () => {
+        setIsLoading(true);
         setBaseReward(todayReward);
-        setSelectedMultiplier(randomMultiplier);
-        setPhase("multiplier");
+
+        // Play Ad
+        const adWatched = await playAd();
+
+        setIsLoading(false);
+        if (adWatched) {
+            setSelectedMultiplier(randomMultiplier);
+            setPhase("multiplier");
+        }
     };
 
     const handleTakeReward = () => {
-        // Claim base reward without ad
         onClaim(1);
         setPhase("complete");
         setTimeout(onClose, 800);

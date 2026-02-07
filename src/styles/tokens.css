@@ -4,64 +4,62 @@
    ============================================ */
 
 :root {
-   /* --- PALETTE: THE PRIMARY TRIAD --- */
+   /* --- PALETTE: THE RETRO INDUSTRIAL --- */
 
-   /* Canvas (The Paper) */
-   --color-canvas: #F4F1EA;
-   /* Warm aged paper */
-   --color-paper-light: #F9F7F5;
-   /* Lighter sheet */
+   /* Backgrounds */
+   --color-canvas: #F2E8DC;
+   /* Warm Beige (Verified) */
+   --color-paper: #E6DCCD;
+   /* Slightly Darker Beige */
+   --color-paper-light: #F9F4EF;
+   /* Highlights */
 
-   /* Ink (The Void) */
-   --color-ink: #1A1A1A;
-   /* Off-black for text/grid */
-   --color-ink-faded: #4A4A4A;
-   /* Secondary text */
+   /* Foreground/Ink */
+   --color-ink: #101010;
+   /* Soft Black */
+   --color-ink-faded: #66605B;
 
-   /* The Constructivists (Primary Accents) */
-   --color-red: #D62828;
-   /* Revolutionary Red */
-   --color-blue: #003049;
-   /* Structural Blue */
-   --color-yellow: #F77F00;
-   /* Energy Yellow */
-   --color-cream: #EAE2B7;
-   /* Soft decorative */
+   /* Accents */
+   --color-accent-orange: #FF6B35;
+   /* Safety Orange */
+   --color-accent-red: #D93025;
+   /* Alarm Red */
+   --color-accent-green: #2E8B57;
+   /* Status Green */
+   --color-accent-blue: #2B5F82;
+   /* Industrial Blue */
 
-   /* --- TYPOGRAPHY: MASSIVE & GEOMETRIC --- */
-   /* Using Montserrat as stand-in for Futura/Plakat */
-   --font-poster: var(--font-montserrat), sans-serif;
-   --font-body: var(--font-jost), sans-serif;
-   --font-mono: var(--font-space-mono), monospace;
+   /* Typography */
+   --font-poster: 'Orbitron', sans-serif;
+   --font-body: 'Jost', sans-serif;
+   --font-mono: 'Share Tech Mono', monospace;
 
-   /* Poster Hierarchy */
-   --type-display: 900;
-   /* Massive Black weight */
-   --type-bold: 700;
-   --type-regular: 400;
+   /* Borders */
+   --border-width: 2px;
+   --border-primary: var(--border-width) solid var(--color-ink);
+   --border-thick: 3px solid var(--color-ink);
 
-   /* Spacing System (The Grid Unit) */
-   --grid-unit: 8px;
+   /* Shadows (Hard Edge - Refined) */
+   --shadow-card: 6px 6px 0px var(--color-ink);
+   /* Deeper shadow for cards */
+   --shadow-sm: 3px 3px 0px var(--color-ink);
+   /* Standard interactive shadow */
+   --shadow-active: 1px 1px 0px var(--color-ink);
+   /* Pressed state */
+
+   /* Spacing (Standardized) */
    --space-xs: 4px;
    --space-sm: 8px;
    --space-md: 16px;
    --space-lg: 24px;
-   --space-xl: 48px;
-   --space-2xl: 80px;
-   /* Huge whitespace */
+   --space-xl: 32px;
+   --space-section-gap: 24px;
+   /* Standard gap between major sections */
 
-   /* Borders (The Structure) */
-   --border-width: 2px;
-   --border-ink: var(--border-width) solid var(--color-ink);
-   --border-red: var(--border-width) solid var(--color-red);
-
-   /* Radius (Limited - mostly sharp) */
-   --radius-sharp: 0px;
-   --radius-round: 9999px;
-   /* For circles only */
-
-   /* Animation (Mechanical) */
-   --motion-snap: cubic-bezier(0.25, 1, 0.5, 1);
+   /* Radius */
+   --radius-sm: 4px;
+   --radius-md: 8px;
+   --radius-lg: 12px;
 }
 
 /* Texture Overlay */

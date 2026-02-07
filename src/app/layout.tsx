@@ -1,33 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Montserrat, Jost, Space_Mono } from 'next/font/google';
 import "./globals.css";
-import "../styles/tokens.css";       // Neo-Constructivist Tokens
-import "../styles/poster-grid.css";  // Visible Grid System
 import { Providers } from "./providers";
 import { AdScript } from "@/components/AdScript";
-
-// Bauhaus Typography System
-const montserrat = Montserrat({
-    subsets: ['latin'],
-    weight: ['400', '700', '900'],
-    variable: '--font-montserrat',
-    display: 'swap',
-});
-
-const jost = Jost({
-    subsets: ['latin'],
-    weight: ['400', '700'],
-    variable: '--font-jost',
-    display: 'swap',
-});
-
-const spaceMono = Space_Mono({
-    subsets: ['latin'],
-    weight: ['400', '700'],
-    variable: '--font-space-mono',
-    display: 'swap',
-});
 
 export const metadata: Metadata = {
     title: "SCRAP.OS // REBOOT FUTURE",
@@ -48,7 +23,15 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="en" className={`${montserrat.variable} ${jost.variable} ${spaceMono.variable}`}>
+        <html lang="en">
+            <head>
+                <link rel="preconnect" href="https://fonts.googleapis.com" />
+                <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+                <link
+                    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&family=Jost:wght@400;500;600;700&display=swap"
+                    rel="stylesheet"
+                />
+            </head>
             <body>
                 <Script
                     src="https://telegram.org/js/telegram-web-app.js"

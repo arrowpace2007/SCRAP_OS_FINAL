@@ -16,7 +16,7 @@ interface ReferralStats {
 }
 
 const IconShare = () => (
-    <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="2">
+    <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="2">
         <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
         <polyline points="16 6 12 2 8 6" />
         <line x1="12" y1="2" x2="12" y2="15" />
@@ -27,21 +27,15 @@ export const NetworkSection: FC<NetworkSectionProps> = ({ gameState, telegramUse
     const [stats, setStats] = useState<ReferralStats | null>(null);
     const [isLoading, setIsLoading] = useState(true);
 
-    // Generate referral code from Telegram user ID or fallback
     const referralCode = telegramUserId ? `OP_${telegramUserId}` : 'OP_GUEST';
 
-    // Fetch referral stats on mount
     useEffect(() => {
         const fetchStats = async () => {
             try {
                 const initData = (window as any).Telegram?.WebApp?.initData || '';
-
                 const response = await fetch('/api/referral/stats', {
-                    headers: {
-                        'X-Telegram-Init-Data': initData
-                    }
+                    headers: { 'X-Telegram-Init-Data': initData }
                 });
-
                 if (response.ok) {
                     const data = await response.json();
                     setStats({
@@ -51,12 +45,11 @@ export const NetworkSection: FC<NetworkSectionProps> = ({ gameState, telegramUse
                     });
                 }
             } catch (error) {
-                console.error('Failed to fetch referral stats:', error);
+                console.error('Failed to fetch stats:', error);
             } finally {
                 setIsLoading(false);
             }
         };
-
         fetchStats();
     }, [referralCode]);
 
@@ -70,78 +63,66 @@ export const NetworkSection: FC<NetworkSectionProps> = ({ gameState, telegramUse
 
     return (
         <div className="network-section">
-            <h1 className="header-large">NETWORK</h1>
-            <p className="subtitle">REFERRAL PROTOCOL // V.2.0</p>
+            {/* Header */}
+            <header className="section-header">
+                <h1 className="title">NETWORK</h1>
+                <p className="subtitle">REFERRAL PROTOCOL // V.2.0</p>
+            </header>
 
-            {/* Referral Key Card */}
-            <div className="panel referral-panel">
+            {/* Operator Key Panel */}
+            <div className="operator-key-panel">
                 <div className="panel-header">
                     <span>OPERATOR KEY</span>
-                    <button className="btn-icon-square" onClick={onShare}>
+                    <button className="share-icon" onClick={onShare}>
                         <IconShare />
                     </button>
                 </div>
 
-                <div className="referral-code-box" onClick={handleCopyCode}>
-                    <span className="code">{displayCode}</span>
-                    <span className="tap-hint">TAP TO COPY</span>
+                <div className="code-display" onClick={handleCopyCode}>
+                    <span className="code-value">{displayCode}</span>
+                    <span className="code-hint">TAP TO COPY</span>
                 </div>
 
-                <button className="btn btn-full btn-primary" onClick={onShare}>
+                <button className="btn-invite" onClick={onShare}>
                     INVITE OPERATORS
                 </button>
             </div>
 
-            {/* Stats Panel */}
-            <div className="panel stats-panel">
-                <div className="stat-row">
-                    <div className="stat-box">
-                        <span className="stat-label">UNITS RECRUITED</span>
-                        <span className="stat-value large">
-                            {isLoading ? '...' : unitsRecruited}
-                        </span>
-                    </div>
-                    <div className="stat-box">
-                        <span className="stat-label">BONUS EARNED</span>
-                        <span className="stat-value large text-gold">
-                            {isLoading ? '...' : `${bonusEarnings} PTS`}
-                        </span>
-                    </div>
+            {/* Stats Row */}
+            <div className="stats-row">
+                <div className="stat-box">
+                    <span className="stat-label">UNITS RECRUITED</span>
+                    <span className="stat-value">{unitsRecruited}</span>
+                </div>
+                <div className="stat-box highlight">
+                    <span className="stat-label">BONUS EARNED</span>
+                    <span className="stat-value">{bonusEarnings} PTS</span>
                 </div>
             </div>
 
-            {/* Commission Explanation */}
-            <div className="panel info-panel">
-                <div className="panel-header">
-                    <span>COMMISSION MODEL</span>
-                </div>
-
-                <div className="commission-info">
-                    <div className="commission-rate">
-                        <span className="rate-value">+50</span>
-                        <span className="rate-label">PTS/UNIT</span>
+            {/* Commission Model */}
+            <div className="panel">
+                <div className="panel-header-simple">COMMISSION MODEL</div>
+                <div className="commission-row">
+                    <div className="commission-badge">
+                        <span className="bonus-amount">+50</span>
+                        <span className="bonus-unit">PTS/UNIT</span>
                     </div>
-                    <div className="commission-desc">
+                    <div className="commission-text">
                         <p>Earn <strong>+50 PTS</strong> for each operator you recruit.</p>
                         <p className="sub">Bonus credited instantly when they join.</p>
                     </div>
                 </div>
-
-                <div className="tier-info">
-                    <div className="tier-item">
-                        <span className="tier-icon">👤</span>
-                        <span className="tier-text">Direct Referrals</span>
-                        <span className="tier-rate">+50 PTS</span>
-                    </div>
+                <div className="commission-footer">
+                    <span>Direct Referrals</span>
+                    <span className="green">+50 PTS</span>
                 </div>
             </div>
 
-            {/* How it Works */}
+            {/* How It Works */}
             <div className="panel">
-                <div className="panel-header">
-                    <span>HOW IT WORKS</span>
-                </div>
-                <div className="steps">
+                <div className="panel-header-simple">HOW IT WORKS</div>
+                <div className="steps-list">
                     <div className="step">
                         <span className="step-num">1</span>
                         <span className="step-text">Share your unique operator key</span>
@@ -161,213 +142,208 @@ export const NetworkSection: FC<NetworkSectionProps> = ({ gameState, telegramUse
                 .network-section {
                     display: flex;
                     flex-direction: column;
-                    gap: 20px;
+                    gap: 16px;
+                    padding: 12px 8px 100px 8px;
                 }
 
-                .header-large {
-                    font-size: 3rem;
-                    font-weight: 900;
-                    line-height: 0.9;
-                    letter-spacing: -2px;
-                    color: #1D1D1D;
+                /* Header */
+                .section-header {
                     margin-bottom: 4px;
                 }
-
+                .title {
+                    font-family: var(--font-poster);
+                    font-size: 2.2rem;
+                    font-style: italic;
+                    color: var(--color-ink);
+                    margin: 0;
+                    line-height: 1;
+                }
                 .subtitle {
-                    font-family: var(--font-tech);
-                    font-size: 0.7rem;
-                    letter-spacing: 2px;
-                    color: #8B8B8B;
-                    border-bottom: 2px solid #1D1D1D;
-                    padding-bottom: 16px;
+                    font-family: var(--font-mono);
+                    font-size: 0.65rem;
+                    color: #888;
+                    letter-spacing: 1px;
+                    margin: 4px 0 0 0;
                 }
 
-                .panel {
-                    background: #F5F0E6;
-                    border: 3px solid #1D1D1D;
+                /* Operator Key Panel */
+                .operator-key-panel {
+                    background: #C65048;
+                    border-left: 4px solid #7A3A35;
                     padding: 16px;
                 }
-
-                .panel-header {
+                .operator-key-panel .panel-header {
                     display: flex;
                     justify-content: space-between;
                     align-items: center;
-                    font-family: var(--font-tech);
-                    font-size: 0.7rem;
-                    font-weight: 700;
-                    letter-spacing: 1px;
-                    margin-bottom: 16px;
-                    padding-bottom: 8px;
-                    border-bottom: 1px solid #E5E5E5;
+                    font-family: var(--font-mono);
+                    font-size: 0.65rem;
+                    font-weight: bold;
+                    color: white;
+                    opacity: 0.9;
+                    margin-bottom: 12px;
                 }
-
-                .btn-icon-square {
-                    width: 36px;
-                    height: 36px;
-                    background: #1D1D1D;
-                    color: #F5F0E6;
+                .share-icon {
+                    background: none;
                     border: none;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
+                    color: white;
                     cursor: pointer;
                 }
-
-                .referral-panel {
-                    background: #F4A261;
-                    border-left: 6px dotted #1D1D1D;
-                }
-
-                .referral-code-box {
+                .code-display {
                     background: #1D1D1D;
-                    color: #F5F0E6;
                     padding: 16px;
-                    margin-bottom: 16px;
                     text-align: center;
                     cursor: pointer;
-                    position: relative;
+                    margin-bottom: 12px;
                 }
-
-                .code {
-                    font-family: var(--font-mono);
-                    font-size: 1.2rem;
-                    font-weight: 900;
-                    letter-spacing: 1px;
+                .code-value {
                     display: block;
-                    word-break: break-all;
+                    font-family: var(--font-mono);
+                    font-size: 1.3rem;
+                    font-weight: bold;
+                    color: white;
+                    letter-spacing: 2px;
                 }
-
-                .tap-hint {
-                    font-size: 0.6rem;
+                .code-hint {
+                    display: block;
+                    font-family: var(--font-mono);
+                    font-size: 0.55rem;
                     color: #888;
                     margin-top: 4px;
-                    display: block;
+                }
+                .btn-invite {
+                    width: 100%;
+                    padding: 14px;
+                    background: #F5A524;
+                    border: none;
+                    font-family: var(--font-poster);
+                    font-size: 1rem;
+                    color: var(--color-ink);
+                    cursor: pointer;
                 }
 
-                .stat-row {
+                /* Stats Row */
+                .stats-row {
                     display: grid;
                     grid-template-columns: 1fr 1fr;
                     gap: 12px;
                 }
-
                 .stat-box {
-                    background: #1D1D1D;
-                    color: #F5F0E6;
+                    background: white;
+                    border: 1px solid #E0E0E0;
                     padding: 16px;
                     text-align: center;
                 }
-
+                .stat-box.highlight {
+                    background: #1D1D1D;
+                    border-color: #1D1D1D;
+                    color: white;
+                }
                 .stat-label {
-                    font-family: var(--font-tech);
-                    font-size: 0.6rem;
-                    color: #888;
                     display: block;
+                    font-family: var(--font-mono);
+                    font-size: 0.55rem;
+                    color: #888;
+                    letter-spacing: 0.5px;
                     margin-bottom: 8px;
                 }
-
-                .stat-value.large {
-                    font-family: var(--font-header);
-                    font-size: 1.8rem;
-                    font-weight: 900;
+                .stat-box.highlight .stat-label {
+                    color: #AAA;
+                }
+                .stat-value {
+                    font-family: var(--font-poster);
+                    font-size: 1.3rem;
                 }
 
-                .text-gold {
-                    color: #F4A261;
+                /* Panels */
+                .panel {
+                    background: white;
+                    border: 1px solid #E0E0E0;
+                    padding: 16px;
+                }
+                .panel-header-simple {
+                    font-family: var(--font-mono);
+                    font-size: 0.65rem;
+                    font-weight: bold;
+                    color: #555;
+                    letter-spacing: 0.5px;
+                    margin-bottom: 12px;
                 }
 
-                .commission-info {
+                /* Commission */
+                .commission-row {
                     display: flex;
                     gap: 16px;
                     align-items: center;
-                    margin-bottom: 16px;
+                    margin-bottom: 12px;
                 }
-
-                .commission-rate {
-                    background: #2A9D8F;
+                .commission-badge {
+                    background: #3E7A8C;
                     color: white;
-                    padding: 16px;
+                    padding: 10px 12px;
                     text-align: center;
-                    min-width: 80px;
+                    flex-shrink: 0;
                 }
-
-                .rate-value {
-                    font-family: var(--font-header);
-                    font-size: 2rem;
-                    font-weight: 900;
+                .bonus-amount {
                     display: block;
+                    font-family: var(--font-poster);
+                    font-size: 1.4rem;
+                    line-height: 1;
                 }
-
-                .rate-label {
-                    font-size: 0.6rem;
-                    display: block;
+                .bonus-unit {
+                    font-family: var(--font-mono);
+                    font-size: 0.55rem;
                 }
-
-                .commission-desc p {
+                .commission-text p {
                     margin: 0;
-                    font-size: 0.85rem;
+                    font-size: 0.8rem;
                     line-height: 1.4;
                 }
-
-                .commission-desc .sub {
+                .commission-text .sub {
                     color: #888;
                     font-size: 0.75rem;
-                    margin-top: 4px;
                 }
-
-                .tier-info {
-                    border-top: 1px solid #E5E5E5;
-                    padding-top: 12px;
-                }
-
-                .tier-item {
+                .commission-footer {
                     display: flex;
+                    justify-content: space-between;
                     align-items: center;
-                    gap: 12px;
-                    padding: 8px;
-                    background: #E5E5E5;
+                    padding-top: 12px;
+                    border-top: 1px solid #EEE;
+                    font-family: var(--font-body);
+                    font-size: 0.85rem;
+                }
+                .green {
+                    color: #06D6A0;
+                    font-weight: bold;
                 }
 
-                .tier-icon {
-                    font-size: 1.2rem;
-                }
-
-                .tier-text {
-                    flex: 1;
-                    font-size: 0.8rem;
-                }
-
-                .tier-rate {
-                    font-family: var(--font-mono);
-                    font-weight: 900;
-                    color: #2A9D8F;
-                }
-
-                .steps {
+                /* Steps */
+                .steps-list {
                     display: flex;
                     flex-direction: column;
-                    gap: 12px;
+                    gap: 10px;
                 }
-
                 .step {
                     display: flex;
                     align-items: center;
                     gap: 12px;
                 }
-
                 .step-num {
-                    width: 28px;
-                    height: 28px;
-                    background: #1D1D1D;
-                    color: #F5F0E6;
+                    width: 24px;
+                    height: 24px;
+                    background: var(--color-ink);
+                    color: white;
+                    font-family: var(--font-mono);
+                    font-size: 0.75rem;
+                    font-weight: bold;
                     display: flex;
                     align-items: center;
                     justify-content: center;
-                    font-weight: 900;
-                    font-size: 0.8rem;
+                    flex-shrink: 0;
                 }
-
                 .step-text {
                     font-size: 0.85rem;
+                    color: #333;
                 }
             `}</style>
         </div>

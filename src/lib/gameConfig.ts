@@ -32,38 +32,45 @@ export const STREAK_REWARDS_30 = [
 export const AD_MULTIPLIERS = [1.5, 1.6, 1.7, 1.8, 1.9, 2.0];
 
 export interface GameState {
-    totalCoins: number;
+    level: number;
     currentCoins: number;
-    level: number; // Derived: min(upgrades.battery, upgrades.speed, upgrades.storage)
+    totalCoins: number;
     upgrades: {
         battery: number;
         speed: number;
         storage: number;
     };
-    wakeTimeRemaining: number;
     isAwake: boolean;
-    lastUpdateTime: number;
-    spinWheelLastUsed: number;
-    overdriveEndTime?: number; // Timestamp when overdrive expires
-    adSkipTickets: number;     // Number of Ad Skip Tickets owned
+    wakeTimeRemaining: number;
+    lastCollectionTime: number; // Renamed from lastUpdateTime to match usage
 
-    // Streak System (30-day)
+    // Feature States
+    bootSequenceComplete: boolean;
+    spinWheelLastUsed: number;
+    lastChestOpenTime: number;
+    dailyPopupShown: boolean;
+
+    // Streak System
     streak: {
-        currentDay: number;      // 1-30 (resets after 30 or breaks)
-        lastClaimDate: string;   // ISO date string "YYYY-MM-DD"
+        currentDay: number;
+        lastClaimDate: string;
     };
 
-    // Gas Fee for Withdrawals
-    gasFeeEnergy: number;        // 0-3 ads watched
+    // Bank / Gas Fee
+    gasFeeEnergy: number; // 0-3 ads watched
 
-    // Referral System
-    referralCode: string;        // User's referral code
-    referralEarnings: number;    // Total earned from referrals
+    // Arcade Tasks
+    tasks: {
+        telegram: boolean;
+        sponsor: boolean;
+    };
 
-    // Daily Chest
-    lastChestOpenTime: number;   // Timestamp of last chest open
+    // Boosts
+    overdriveEndTime: number | null;
+    adSkipTickets: number;
 
-    // Daily Popup State
-    dailyPopupShown: boolean;    // Whether popup has been shown today
+    // Referral
+    referralCode: string; // Optional if not used yet
+    referralEarnings: number;
 }
 

@@ -216,9 +216,9 @@ export const CoreUnit: FC<CoreUnitProps> = ({ isAwake, currentCoins, capacity, i
            border-radius: 50%;
         }
 
-        .led-green { background: #00FF00; box-shadow: 0 0 5px #00FF00; }
-        .led-blue { background: #00FFFF; box-shadow: 0 0 8px #00FFFF; animation: pulse-fast 0.5s infinite; }
-        .led-red { background: #FF0000; }
+        .led-green { background: var(--color-accent-green); box-shadow: 1px 1px 0px #000; }
+        .led-blue { background: #457B9D; box-shadow: 1px 1px 0px #000; }
+        .led-red { background: var(--color-accent-red); box-shadow: 1px 1px 0px #000; }
 
         .corner {
            position: absolute;

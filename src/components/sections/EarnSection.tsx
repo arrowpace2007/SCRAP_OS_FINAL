@@ -1,9 +1,8 @@
 "use client";
 
 import { FC, useState } from "react";
-import { GameState, LEVEL_CONFIG, STREAK_REWARDS_30 } from "@/lib/gameConfig";
+import { GameState, STREAK_REWARDS_30 } from "@/lib/gameConfig";
 import { ProbabilityModule } from "@/components/ProbabilityModule";
-import { IconTicket } from "@/components/Icons";
 
 interface EarnSectionProps {
     gameState: GameState;
@@ -21,7 +20,7 @@ export const EarnSection: FC<EarnSectionProps> = ({
     onOpenChest,
 }) => {
     const SPIN_COOLDOWN = 3 * 60;
-    const CHEST_COOLDOWN = 24 * 60 * 60 * 1000; // 24 hours in ms
+    const CHEST_COOLDOWN = 24 * 60 * 60 * 1000;
 
     const spinCooldownRemaining = Math.max(
         0,
@@ -29,22 +28,16 @@ export const EarnSection: FC<EarnSectionProps> = ({
     );
     const canSpin = spinCooldownRemaining <= 0;
 
-    // Streak Logic - 30 days with null safety
     const today = new Date().toISOString().split('T')[0];
     const streak = gameState.streak || { currentDay: 0, lastClaimDate: '' };
     const canClaimStreak = streak.lastClaimDate !== today;
     const currentStreakDay = streak.currentDay || 0;
 
-    // Calculate current week (1-5)
     const currentWeek = Math.floor(currentStreakDay / 7);
     const [displayWeek, setDisplayWeek] = useState(currentWeek);
-
-    // Get days for current display week
     const weekStart = displayWeek * 7;
     const weekDays = STREAK_REWARDS_30.slice(weekStart, weekStart + 7);
-    const nextReward = STREAK_REWARDS_30[Math.min(currentStreakDay, 29)];
 
-    // Chest Logic
     const chestCooldownRemaining = Math.max(0,
         CHEST_COOLDOWN - (Date.now() - (gameState.lastChestOpenTime || 0))
     );
@@ -58,22 +51,24 @@ export const EarnSection: FC<EarnSectionProps> = ({
 
     return (
         <div className="earn-section">
-            <h1 className="header-large">ARCADE</h1>
-            <p className="subtitle">REWARD TERMINAL // V.1.0</p>
+            {/* Header */}
+            <header className="section-header">
+                <h1 className="title">ARCADE</h1>
+                <p className="subtitle">REWARD TERMINAL // V.1.0</p>
+            </header>
 
-            {/* Daily Streak Panel - 30 Days */}
-            <div className="panel streak-panel">
+            {/* Daily Streak Panel */}
+            <div className="panel">
                 <div className="panel-header">
                     <span>DAILY STREAK</span>
-                    <span className="streak-counter">DAY {currentStreakDay}/30</span>
+                    <span className="badge">DAY {currentStreakDay + 1}/30</span>
                 </div>
 
-                {/* Week Selector */}
-                <div className="week-selector">
+                <div className="week-tabs">
                     {[0, 1, 2, 3, 4].map(week => (
                         <button
                             key={week}
-                            className={`week-btn ${displayWeek === week ? 'active' : ''} ${week * 7 < currentStreakDay ? 'completed' : ''}`}
+                            className={`week-tab ${displayWeek === week ? 'active' : ''}`}
                             onClick={() => setDisplayWeek(week)}
                         >
                             W{week + 1}
@@ -81,13 +76,16 @@ export const EarnSection: FC<EarnSectionProps> = ({
                     ))}
                 </div>
 
-                <div className="streak-days">
+                <div className="days-grid">
                     {weekDays.map((reward, index) => {
                         const dayNum = weekStart + index;
+                        const isClaimed = dayNum < currentStreakDay;
+                        const isCurrent = dayNum === currentStreakDay;
+
                         return (
                             <div
                                 key={dayNum}
-                                className={`streak-day ${dayNum < currentStreakDay ? 'claimed' : ''} ${dayNum === currentStreakDay ? 'current' : ''}`}
+                                className={`day-cell ${isClaimed ? 'claimed' : ''} ${isCurrent ? 'current' : ''}`}
                             >
                                 <span className="day-num">{dayNum + 1}</span>
                                 <span className="day-reward">{reward}</span>
@@ -97,22 +95,24 @@ export const EarnSection: FC<EarnSectionProps> = ({
                 </div>
 
                 <button
-                    className={`btn btn-full ${canClaimStreak ? 'btn-primary' : 'btn-disabled'}`}
-                    onClick={onClaimStreak}
+                    className={`btn-claim ${canClaimStreak ? '' : 'disabled'}`}
+                    onClick={() => onClaimStreak()}
                     disabled={!canClaimStreak}
                 >
-                    {canClaimStreak ? `CLAIM DAY ${currentStreakDay + 1} (+${nextReward} PTS)` : 'ALREADY CLAIMED TODAY'}
+                    {canClaimStreak ? `CLAIM DAY ${currentStreakDay + 1}` : 'ALREADY CLAIMED TODAY'}
                 </button>
             </div>
 
-            {/* Daily Secret Chest */}
-            <div className="panel chest-panel">
+            {/* Secret Chest Panel */}
+            <div className="panel">
                 <div className="panel-header">
                     <span>SECRET CHEST</span>
-                    <span className="chest-timer">{canOpenChest ? 'READY' : formatChestCooldown()}</span>
+                    <span className={`badge ${canOpenChest ? 'ready' : ''}`}>
+                        {canOpenChest ? 'READY' : 'LOCKED'}
+                    </span>
                 </div>
 
-                <div className="chest-content">
+                <div className="chest-row">
                     <div className="chest-icon">🎁</div>
                     <div className="chest-info">
                         <h3>DAILY MYSTERY BOX</h3>
@@ -121,243 +121,215 @@ export const EarnSection: FC<EarnSectionProps> = ({
                 </div>
 
                 <button
-                    className={`btn btn-full ${canOpenChest ? 'btn-action' : 'btn-disabled'}`}
+                    className={`btn-orange ${canOpenChest ? '' : 'disabled'}`}
                     onClick={onOpenChest}
                     disabled={!canOpenChest}
-                    style={canOpenChest ? { background: '#F4A261', color: '#1D1D1D' } : {}}
                 >
                     {canOpenChest ? 'OPEN CHEST (+50 PTS)' : `COOLDOWN: ${formatChestCooldown()}`}
                 </button>
             </div>
 
-            {/* Spin Wheel */}
-            <div className="panel">
-                <ProbabilityModule
-                    onSpin={onSpin}
-                    canSpin={canSpin}
-                    cooldownRemaining={spinCooldownRemaining}
-                    onBeforeSpin={onBeforeSpin}
-                />
-            </div>
-
-            {/* Ad Skip Tickets Display */}
-            {gameState.adSkipTickets > 0 && (
-                <div className="ticket-display">
-                    <IconTicket size={20} />
-                    <span>AD SKIP TICKETS: {gameState.adSkipTickets}</span>
+            {/* Spin Wheel Panel */}
+            <div className="panel wheel-panel">
+                <div className="panel-header no-border">
+                    <span>KINETIC PROBABILITY</span>
+                    <span className="badge-text">{canSpin ? 'READY' : 'COOLING'}</span>
                 </div>
-            )}
+                <div className="wheel-container">
+                    <ProbabilityModule
+                        onSpin={onSpin}
+                        canSpin={canSpin}
+                        cooldownRemaining={spinCooldownRemaining}
+                        onBeforeSpin={onBeforeSpin}
+                    />
+                </div>
+            </div>
 
             <style jsx>{`
                 .earn-section {
                     display: flex;
                     flex-direction: column;
                     gap: 16px;
-                    padding-bottom: 20px;
+                    padding: 12px 8px 100px 8px;
                 }
 
-                .header-large {
-                    font-size: 2.5rem;
-                    font-weight: 900;
-                    line-height: 1;
-                    letter-spacing: -1px;
-                    color: #1D1D1D;
-                    margin-bottom: 2px;
-                }
-
-                .subtitle {
-                    font-family: var(--font-tech);
-                    font-size: 0.65rem;
-                    letter-spacing: 1.5px;
-                    color: #888;
-                    border-bottom: 1px solid #DDD;
-                    padding-bottom: 12px;
+                /* Header */
+                .section-header {
                     margin-bottom: 4px;
                 }
-
-                .panel {
-                    background: #F9F7F2;
-                    border: 2px solid #1D1D1D;
-                    padding: 16px;
-                    border-radius: 4px;
-                    box-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+                .title {
+                    font-family: var(--font-poster);
+                    font-size: 2.2rem;
+                    font-style: italic;
+                    color: var(--color-ink);
+                    margin: 0;
+                    line-height: 1;
+                }
+                .subtitle {
+                    font-family: var(--font-mono);
+                    font-size: 0.65rem;
+                    color: #888;
+                    letter-spacing: 1px;
+                    margin: 4px 0 0 0;
                 }
 
+                /* Panels */
+                .panel {
+                    background: white;
+                    border: 1px solid #E0E0E0;
+                    padding: 16px;
+                }
                 .panel-header {
                     display: flex;
                     justify-content: space-between;
                     align-items: center;
-                    font-family: var(--font-tech);
-                    font-size: 0.7rem;
-                    font-weight: 700;
+                    font-family: var(--font-mono);
+                    font-size: 0.65rem;
+                    font-weight: bold;
+                    color: #555;
                     letter-spacing: 0.5px;
+                    padding-bottom: 12px;
+                    border-bottom: 1px solid #EEE;
                     margin-bottom: 12px;
-                    padding-bottom: 8px;
-                    border-bottom: 1px solid #E5E5E5;
-                    color: #444;
+                }
+                .panel-header.no-border {
+                    border-bottom: none;
+                    margin-bottom: 0;
+                }
+                .badge {
+                    background: var(--color-ink);
+                    color: white;
+                    padding: 3px 8px;
+                    font-size: 0.6rem;
+                }
+                .badge.ready {
+                    background: #D93025;
+                }
+                .badge-text {
+                    color: #888;
                 }
 
-                .streak-counter {
-                    background: #1D1D1D;
-                    color: #FFF;
-                    padding: 2px 6px;
-                    font-weight: 700;
-                    font-size: 0.65rem;
-                    border-radius: 2px;
-                }
-
-                /* Week Selector */
-                .week-selector {
+                /* Week Tabs */
+                .week-tabs {
                     display: flex;
-                    gap: 6px;
+                    gap: 8px;
                     margin-bottom: 12px;
                 }
-
-                .week-btn {
+                .week-tab {
                     flex: 1;
-                    padding: 6px 8px;
-                    font-size: 0.65rem;
-                    font-weight: 700;
-                    background: #EEE;
-                    border: 1px solid #CCC;
-                    border-radius: 4px;
+                    padding: 10px 4px;
+                    border: 1px solid #DDD;
+                    background: white;
+                    font-family: var(--font-mono);
+                    font-size: 0.75rem;
+                    font-weight: bold;
+                    color: #888;
                     cursor: pointer;
-                    transition: all 0.2s;
-                    color: #666;
                 }
-
-                .week-btn:hover {
-                    background: #E5E5E5;
-                }
-
-                .week-btn.active {
-                    background: #1D1D1D;
+                .week-tab.active {
+                    background: var(--color-ink);
                     color: white;
-                    border-color: #1D1D1D;
+                    border-color: var(--color-ink);
                 }
 
-                .week-btn.completed:not(.active) {
-                    background: #2A9D8F;
-                    color: white;
-                    border-color: #2A9D8F;
-                    opacity: 0.8;
-                }
-
-                /* Streak Days - Cleaner Look */
-                .streak-days {
-                    display: flex;
-                    gap: 4px;
+                /* Days Grid */
+                .days-grid {
+                    display: grid;
+                    grid-template-columns: repeat(7, 1fr);
+                    gap: 6px;
                     margin-bottom: 16px;
                 }
-
-                .streak-day {
-                    flex: 1;
+                .day-cell {
+                    border: 1px solid #DDD;
+                    background: white;
                     display: flex;
                     flex-direction: column;
                     align-items: center;
                     justify-content: center;
-                    padding: 6px 2px;
-                    background: #EEE;
-                    border: 1px solid #CCC;
-                    font-size: 0.65rem;
-                    border-radius: 2px;
-                    opacity: 0.7;
-                    transition: all 0.2s;
+                    padding: 8px 2px;
                 }
-
-                .streak-day.claimed {
-                    background: #2A9D8F;
-                    border-color: #2A9D8F;
+                .day-cell.claimed {
+                    background: #D93025;
+                    border-color: #D93025;
                     color: white;
-                    opacity: 1;
                 }
-
-                .streak-day.current {
-                    background: #F4A261;
-                    border-color: #1D1D1D;
-                    border-width: 2px;
-                    transform: scale(1.05);
-                    font-weight: 900;
-                    opacity: 1;
-                    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-                    z-index: 1;
+                .day-cell.current {
+                    border: 2px solid #D93025;
+                    background: #FFF5F5;
                 }
-
                 .day-num {
-                    font-weight: 700;
-                    margin-bottom: 2px;
+                    font-family: var(--font-poster);
+                    font-size: 0.9rem;
+                    line-height: 1;
                 }
-
                 .day-reward {
                     font-family: var(--font-mono);
-                    font-size: 0.55rem;
+                    font-size: 0.6rem;
+                    opacity: 0.8;
                 }
 
-                /* Chest Panel Polish */
-                .chest-panel {
-                    background: linear-gradient(135deg, #FFF9E6 0%, #FFEFCA 100%);
+                /* Buttons */
+                .btn-claim {
+                    width: 100%;
+                    padding: 14px;
+                    background: #E0E0E0;
+                    border: none;
+                    font-family: var(--font-poster);
+                    font-size: 1rem;
+                    color: #888;
+                    cursor: pointer;
+                }
+                .btn-claim:not(.disabled) {
+                    background: var(--color-ink);
+                    color: white;
                 }
 
-                .chest-content {
+                .btn-orange {
+                    width: 100%;
+                    padding: 14px;
+                    background: #F5A524;
+                    border: none;
+                    font-family: var(--font-poster);
+                    font-size: 1rem;
+                    color: var(--color-ink);
+                    cursor: pointer;
+                }
+                .btn-orange.disabled {
+                    background: #E0E0E0;
+                    color: #888;
+                    cursor: not-allowed;
+                }
+
+                /* Chest */
+                .chest-row {
                     display: flex;
                     align-items: center;
                     gap: 16px;
                     margin-bottom: 16px;
                 }
-
                 .chest-icon {
                     font-size: 2.5rem;
-                    animation: float 3s ease-in-out infinite;
                 }
-
-                @keyframes float {
-                    0%, 100% { transform: translateY(0); }
-                    50% { transform: translateY(-5px); }
-                }
-
                 .chest-info h3 {
-                    font-family: var(--font-header);
+                    font-family: var(--font-poster);
                     font-size: 1rem;
-                    font-weight: 900;
-                    margin-bottom: 2px;
+                    margin: 0 0 4px 0;
                 }
-
                 .chest-info p {
-                    font-size: 0.7rem;
+                    font-family: var(--font-body);
+                    font-size: 0.8rem;
                     color: #666;
-                    line-height: 1.3;
+                    margin: 0;
                 }
 
-                .chest-timer {
-                    background: #E63946;
-                    color: white;
-                    padding: 2px 6px;
-                    font-weight: 700;
-                    font-size: 0.65rem;
-                    border-radius: 2px;
+                /* Wheel */
+                .wheel-panel {
+                    padding-bottom: 24px;
                 }
-
-                .btn-disabled {
-                    background: #E0E0E0;
-                    color: #999;
-                    cursor: not-allowed;
-                    border: 1px solid #CCC;
-                }
-
-                .ticket-display {
+                .wheel-container {
                     display: flex;
-                    align-items: center;
                     justify-content: center;
-                    gap: 8px;
-                    padding: 10px;
-                    background: #FFF;
-                    border: 1px solid #E0E0E0;
-                    border-radius: 8px;
-                    font-family: var(--font-mono);
-                    font-size: 0.75rem;
-                    font-weight: 600;
-                    color: #555;
-                    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+                    padding: 16px 0;
                 }
             `}</style>
         </div>

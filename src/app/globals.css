@@ -8,11 +8,43 @@
 
 body {
   background-color: var(--color-canvas);
+  /* Light industrial background */
   color: var(--color-ink);
   font-family: var(--font-body);
   transition: background-color 0.3s ease, color 0.3s ease;
   overflow-x: hidden;
-  /* Poster is vertical only */
+  display: flex;
+  /* Center the app on desktop */
+  justify-content: center;
+  min-height: 100vh;
+  margin: 0;
+}
+
+/* Mobile App Container Wrapper */
+.app-container {
+  width: 100%;
+  max-width: 430px;
+  /* Standard Max Mobile Width */
+  min-height: 100vh;
+  background-color: var(--color-canvas);
+  /* The actual app bg */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+  /* Shadow to separate from desktop bg */
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  /* Ensure children can flex */
+  flex-direction: column;
+  overflow-y: auto;
+  padding-bottom: 90px;
+  /* Space for BottomNav */
 }
 
 /* Force Light Mode Overrides */
